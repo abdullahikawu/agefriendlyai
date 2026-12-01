@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="briefing">
+  <title>Phase 1 Qualitative Responses — Interactive Mind Map</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Briefing tag & highlight tints */
+      --tag-bg: #f5e6c4;
+      --tint-pre: #edf3f5;
+      --tint-post: #edf5f1;
+      --tint-concern: #faeeec;
+      --tint-training: #fdf5e2;
+      --backdrop-scrim: rgba(23, 24, 26, 0.36);
+      --popover-shadow: 0 18px 42px rgba(23, 24, 26, 0.16), 0 2px 8px rgba(23, 24, 26, 0.08);
+      --dot-grid: rgba(23, 24, 26, 0.09);
+
+      /* Semantic & focus */
+      --positive: #2b6e52;
+      --warning: #d99000;
+      --focus: #1f4e5f;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type scale (Dashboard / Data Explorer) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1360px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Briefing Dossier Header */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.1875rem 0.5rem;
+      border-radius: var(--badge-radius);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 72ch;
+    }
+
+    /* Top KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .kpi-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      letter-spacing: 0.06em;
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.625rem, 1.3rem + 1vw, 2.125rem);
+      line-height: 1.1;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+    }
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Filter & Control Bar */
+    .control-bar {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-bottom: var(--card-border);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .cohort-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background: var(--surface-container-high);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn[disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-pill {
+      min-height: 44px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.8125rem;
+      font-family: var(--font-label);
+    }
+    .btn-pill.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem 2.5rem 0.5rem 0.75rem;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+    }
+    .search-clear {
+      position: absolute;
+      right: 0.25rem;
+      min-width: 36px;
+      min-height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      border-radius: var(--rounded);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .view-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Mind Map Workspace Card */
+    .mindmap-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-xs);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      margin: 0;
+    }
+    .section-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .mindmap-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .mindmap-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-bottom: var(--card-border);
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch-pre { background: var(--data-1); }
+    .swatch-post { background: var(--data-3); }
+    .swatch-concern { background: var(--data-4); }
+    .swatch-training { background: var(--data-2); }
+
+    .zoom-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .zoom-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      min-width: 3.5rem;
+      text-align: center;
+    }
+
+    /* Pannable / Zoomable Canvas */
+    .mindmap-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 680px;
+      height: 760px;
+      overflow: auto;
+      background-color: var(--surface-container-low);
+      background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+      cursor: grab;
+      user-select: none;
+    }
+    .mindmap-viewport.is-panning {
+      cursor: grabbing;
+    }
+    .mindmap-zoom-layer {
+      transform-origin: 0 0;
+      transition: transform var(--dur-short) var(--ease-out);
+      display: inline-block;
+      min-width: 100%;
+    }
+    .mindmap-stage {
+      position: relative;
+      width: 1520px;
+      min-height: 740px;
+      padding: var(--space-xl) var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr);
+      gap: 44px;
+      align-items: center;
+    }
+    .mindmap-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .mm-link {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      opacity: 0.72;
+      transition: opacity var(--dur-micro) var(--ease-out), stroke-width var(--dur-micro) var(--ease-out);
+    }
+    .mm-link-pre { stroke: var(--data-1); }
+    .mm-link-post { stroke: var(--data-3); }
+    .mm-link-concern { stroke: var(--data-4); }
+    .mm-link-training { stroke: var(--data-2); }
+    .mm-link-sub { stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.6; }
+    .mm-link.is-highlighted { opacity: 1; stroke-width: 3; }
+
+    /* Mind Map Columns */
+    .mm-wing {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      position: relative;
+      z-index: 2;
+    }
+    .mm-wing-left {
+      align-items: flex-end;
+    }
+    .mm-wing-right {
+      align-items: flex-start;
+    }
+    .mm-wing-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      padding: 0.25rem 0.5rem;
+      background: var(--surface-container);
+      border-radius: var(--badge-radius);
+    }
+
+    /* Central Root Node */
+    .mm-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 3;
+    }
+    .mm-root-node {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      width: 224px;
+      text-align: center;
+      box-shadow: var(--popover-shadow);
+    }
+    .mm-root-kicker {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.125rem 0.45rem;
+      border-radius: var(--badge-radius);
+      margin-bottom: var(--space-xs);
+    }
+    .mm-root-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.1875rem;
+      line-height: 1.15;
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .mm-root-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary-container);
+    }
+
+    /* Branch Row (Heading Node + Sub-category Fan) */
+    .mm-branch-row {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      width: 100%;
+    }
+    .mm-wing-left .mm-branch-row {
+      flex-direction: row-reverse;
+      justify-content: flex-start;
+    }
+    .mm-wing-right .mm-branch-row {
+      flex-direction: row;
+      justify-content: flex-start;
+    }
+
+    .mm-heading-node {
+      flex: 0 0 278px;
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline-variant);
+      border-left-width: 4px;
+      border-radius: var(--rounded-lg);
+      padding: 0.625rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      transition: box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .mm-heading-node.tone-pre { border-left-color: var(--data-1); }
+    .mm-heading-node.tone-post { border-left-color: var(--data-3); }
+    .mm-heading-node.tone-concern { border-left-color: var(--data-4); }
+    .mm-heading-node.tone-training { border-left-color: var(--data-2); }
+    .mm-heading-node.is-selected {
+      background: var(--surface-container);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    .mm-heading-node.is-dimmed {
+      opacity: 0.42;
+    }
+
+    .mm-node-trigger {
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-height: 44px;
+      justify-content: center;
+    }
+    .mm-node-trigger:hover .mm-heading-slug {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .mm-heading-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+    .mm-heading-slug {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+    .mm-count-bracket {
+      font-family: var(--font-label);
+      font-weight: 700;
+      color: var(--secondary);
+    }
+    .tone-concern .mm-count-bracket { color: var(--data-4); }
+    .tone-post .mm-count-bracket { color: var(--data-3); }
+    .tone-training .mm-count-bracket { color: var(--tertiary); }
+
+    .mm-heading-human {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.3;
+    }
+    .mm-node-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      border-top: 1px solid var(--outline-variant);
+      padding-top: 0.35rem;
+    }
+    .mm-expand-btn {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      padding: 0.25rem 0.6rem;
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .mm-expand-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .mm-preview-hint {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Sub-category Nodes Column */
+    .mm-sub-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      min-width: 240px;
+      max-width: 290px;
+    }
+    .mm-sub-list[hidden] {
+      display: none;
+    }
+    .mm-sub-node {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 0.45rem 0.75rem;
+      min-height: 44px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .mm-sub-node:hover {
+      background: var(--surface-container);
+      box-shadow: 0 0 0 1px var(--outline);
+    }
+    .mm-sub-node.is-selected {
+      background: var(--tag-bg);
+      box-shadow: 0 0 0 1.5px var(--tertiary);
+    }
+    .mm-sub-node.tone-pre:hover { background: var(--tint-pre); }
+    .mm-sub-node.tone-post:hover { background: var(--tint-post); }
+    .mm-sub-node.tone-concern:hover { background: var(--tint-concern); }
+    .mm-sub-node.tone-training:hover { background: var(--tint-training); }
+
+    .mm-sub-label {
+      font-weight: 500;
+      line-height: 1.25;
+    }
+    .mm-sub-count {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+
+    /* Directory / Matrix Alternative View */
+    .directory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .directory-grid[hidden], .mindmap-card[hidden] {
+      display: none;
+    }
+    .dir-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--data-1);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .dir-card.tone-post { border-top-color: var(--data-3); }
+    .dir-card.tone-concern { border-top-color: var(--data-4); }
+    .dir-card.tone-training { border-top-color: var(--data-2); }
+    .dir-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .dir-card-title {
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .dir-card-sub {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0.15rem 0 0 0;
+    }
+    .dir-theme-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    /* Interactive Verbatim Popover */
+    .popover-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop-scrim);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+    }
+    .popover-backdrop[hidden] {
+      display: none;
+    }
+    .popover-panel {
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline);
+      border-top: 5px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--popover-shadow);
+      width: min(760px, 100%);
+      max-height: min(84vh, 780px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn var(--dur-short) var(--ease-out);
+    }
+    .popover-panel.tone-post { border-top-color: var(--data-3); }
+    .popover-panel.tone-concern { border-top-color: var(--data-4); }
+    .popover-panel.tone-training { border-top-color: var(--data-2); }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .popover-header {
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface-container);
+      border-bottom: var(--card-border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .popover-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .popover-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.375rem;
+      line-height: 1.15;
+      margin: 0.2rem 0 0 0;
+    }
+    .popover-sub {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0.2rem 0 0 0;
+    }
+    .popover-close {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .popover-close:hover {
+      background: var(--surface-container-high);
+    }
+
+    .popover-controls {
+      padding: var(--space-sm) var(--space-lg);
+      border-bottom: var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+    }
+    .popover-cohort-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+    .popover-search-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-width: 210px;
+      flex: 1 1 210px;
+      max-width: 280px;
+    }
+    .popover-search-input {
+      min-height: 36px;
+      padding: 0.35rem 0.6rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+
+    .popover-body {
+      padding: var(--space-md) var(--space-lg);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .quote-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: 0.75rem var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .quote-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .id-badge-btn {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      min-height: 30px;
+      border-radius: var(--badge-radius);
+      background: var(--tag-bg);
+      color: var(--tertiary);
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+    }
+    .id-badge-btn:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .quote-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      align-items: center;
+    }
+    .cohort-tag {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--badge-radius);
+    }
+    .theme-tag {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--secondary);
+      background: var(--tint-pre);
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--badge-radius);
+    }
+    .quote-text {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+      max-width: 68ch;
+    }
+    mark.hl-match {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 0.125rem;
+      border-radius: 2px;
+    }
+
+    /* Participant 360 View inside Popover */
+    .p360-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .p360-cell {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: 0.65rem 0.85rem;
+    }
+    .p360-col {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--secondary);
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+    .p360-val {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .p360-empty {
+      font-style: italic;
+      color: var(--on-surface-variant);
+    }
+
+    /* Bottom Briefing Analytics & Methodology */
+    .briefing-bottom {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .bar-chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      margin-top: var(--space-md);
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 205px minmax(0, 1fr) 54px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .bar-row-label {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--on-surface);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bar-track {
+      height: 12px;
+      background: var(--surface-container);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .bar-fill.tone-pre { background: var(--data-1); }
+    .bar-fill.tone-post { background: var(--data-3); }
+    .bar-fill.tone-concern { background: var(--data-4); }
+    .bar-fill.tone-training { background: var(--data-2); }
+    .bar-row-val {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .aside-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .aside-box p {
+      margin: 0 0 var(--space-sm) 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+    }
+    .aside-box p:last-child { margin-bottom: 0; }
+    .aside-code {
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      background: var(--surface-container-low);
+      padding: 0.1rem 0.35rem;
+      border-radius: 2px;
+      color: var(--on-surface);
+    }
+
+    .empty-state {
+      padding: var(--space-xl) var(--space-md);
+      text-align: center;
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1040px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .control-bar { grid-template-columns: 1fr; }
+      .briefing-bottom { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 135px minmax(0, 1fr) 44px; }
+      .mindmap-viewport { height: 520px; min-height: 460px; }
+      .popover-header, .popover-controls, .popover-body { padding: var(--space-sm) var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Phase 1 Qualitative</span>
+          <span class="dossier-meta">AI Literacy Workshops · Source: phase-1-qualitative.csv</span>
+        </div>
+        <span class="dossier-meta" id="header-scope-meta">187 Participants · 10 Qualitative Headings</span>
+      </div>
+      <h1 class="title">Phase 1 Qualitative Responses Mind Map</h1>
+      <p class="standfirst">
+        Interactive thematic mind map organizing pre- and post-workshop participant perspectives across all 10 qualitative headings, with live response counts and verbatim quote previews.
+      </p>
+    </header>
+
+    <section class="kpi-grid" aria-label="Dataset summary metrics">
+      <article class="figure-card kpi-card">
+        <div class="kpi-label-row">
+          <span class="kpi-label">Participants in View</span>
+          <span class="index-num">01</span>
+        </div>
+        <div class="kpi-value" id="kpi-participants">187</div>
+        <div class="kpi-sub" id="kpi-cohorts-sub">Across 6 workshop prefixes (GA, KE, LI, LO, SL, TH)</div>
+      </article>
+      <article class="figure-card kpi-card">
+        <div class="kpi-label-row">
+          <span class="kpi-label">Qualitative Headings</span>
+          <span class="index-num">02</span>
+        </div>
+        <div class="kpi-value">10</div>
+        <div class="kpi-sub">4 pre-workshop · 6 post-workshop categories</div>
+      </article>
+      <article class="figure-card kpi-card">
+        <div class="kpi-label-row">
+          <span class="kpi-label">Valid Coded Responses</span>
+          <span class="index-num">03</span>
+        </div>
+        <div class="kpi-value" id="kpi-total-responses">0</div>
+        <div class="kpi-sub" id="kpi-responses-sub">Non-blank entries across 10 headings</div>
+      </article>
+      <article class="figure-card kpi-card">
+        <div class="kpi-label-row">
+          <span class="kpi-label">Top Training Request</span>
+          <span class="index-num">04</span>
+        </div>
+        <div class="kpi-value" id="kpi-top-training">—</div>
+        <div class="kpi-sub" id="kpi-top-training-sub">Most requested follow-up format</div>
+      </article>
+    </section>
+
+    <section class="control-bar" aria-label="Filter and map controls">
+      <div class="control-group">
+        <span class="control-label">Filter by Workshop Cohort</span>
+        <div class="cohort-pills" id="cohort-pills" role="group" aria-label="Cohort filter buttons"></div>
+      </div>
+      <div class="control-group">
+        <label class="control-label" for="global-search">Search Verbatim Text or Participant ID</label>
+        <div class="search-wrap">
+          <input id="global-search" class="search-input" type="text" placeholder="e.g. privacy, ChatGPT, GA0T4P3, Grok" oninput="handleGlobalSearch(this.value)">
+          <button type="button" id="clear-search-btn" class="search-clear" onclick="clearGlobalSearch()" aria-label="Clear search" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="control-group">
+        <span class="control-label">Layout Mode</span>
+        <div class="view-actions">
+          <button type="button" id="btn-view-mindmap" class="btn btn-pill is-active" onclick="setViewMode('mindmap')">Mind Map</button>
+          <button type="button" id="btn-view-directory" class="btn btn-pill" onclick="setViewMode('directory')">Directory</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="mindmap-section" aria-label="Interactive qualitative mind map">
+      <div class="section-header-row">
+        <h2 class="section-title">Qualitative Response Hierarchy</h2>
+        <span class="section-hint">Click any heading or thematic sub-category node to preview verbatim responses &amp; participant IDs</span>
+      </div>
+
+      <div class="mindmap-card" id="mindmap-card">
+        <div class="mindmap-toolbar">
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-swatch swatch-pre"></span>Pre-Workshop</span>
+            <span class="legend-item"><span class="legend-swatch swatch-post"></span>Post-Workshop Benefits &amp; Feedback</span>
+            <span class="legend-item"><span class="legend-swatch swatch-concern"></span>Concerns (Pre &amp; Post)</span>
+            <span class="legend-item"><span class="legend-swatch swatch-training"></span>Training Modalities (Multi-select)</span>
+          </div>
+          <div class="zoom-controls">
+            <button type="button" class="btn btn-pill" onclick="expandAllBranches()">Expand All</button>
+            <button type="button" class="btn btn-pill" onclick="collapseAllBranches()">Collapse All</button>
+            <button type="button" class="btn btn-pill" onclick="adjustZoom(-0.12)" aria-label="Zoom out">−</button>
+            <span class="zoom-readout" id="zoom-readout">92%</span>
+            <button type="button" class="btn btn-pill" onclick="adjustZoom(0.12)" aria-label="Zoom in">+</button>
+            <button type="button" class="btn btn-pill" onclick="resetMindMapView()">Reset</button>
+          </div>
+        </div>
+
+        <div class="mindmap-viewport" id="mindmap-viewport" tabindex="0" aria-label="Pannable mind map canvas">
+          <div class="mindmap-zoom-layer" id="mindmap-zoom-layer">
+            <div class="mindmap-stage" id="mindmap-stage">
+              <svg class="mindmap-svg" id="mindmap-svg" aria-hidden="true"></svg>
+
+              <div class="mm-wing mm-wing-left" id="mm-wing-left">
+                <span class="mm-wing-label">Pre-Workshop Dimensions (4)</span>
+              </div>
+
+              <div class="mm-center">
+                <div class="mm-root-node" id="mm-root-node">
+                  <span class="mm-root-kicker">Core Dataset</span>
+                  <h3 class="mm-root-title">Phase 1 Qualitative Responses</h3>
+                  <div class="mm-root-meta" id="mm-root-meta">[187] Participants</div>
+                </div>
+              </div>
+
+              <div class="mm-wing mm-wing-right" id="mm-wing-right">
+                <span class="mm-wing-label">Post-Workshop Dimensions (6)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="directory-grid" id="directory-grid" hidden></div>
+    </section>
+
+    <section class="briefing-bottom" aria-label="Response volume comparison and methodology">
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">05</span>
+            <span class="dossier-meta">Response Volume Across 10 Qualitative Headings</span>
+          </div>
+        </div>
+        <h3 class="section-title" style="font-size: var(--subhead-size);">Item Completion &amp; Response Counts</h3>
+        <div class="bar-chart-list" id="volume-bars"></div>
+      </div>
+
+      <aside class="aside-box" aria-label="Methodology and counting notes">
+        <h3 class="aside-title">Methodology &amp; Source Notes</h3>
+        <p>
+          All verbatim quotes, participant identifiers, and bracketed counts <span class="aside-code">[n]</span> are computed directly from the 187 participant records in <span class="aside-code">phase-1-qualitative.csv</span> across cohorts <span class="aside-code">GA</span> (Galway), <span class="aside-code">KE</span> (Kerry), <span class="aside-code">LI</span> (Limerick), <span class="aside-code">LO</span> (Louth), <span class="aside-code">SL</span> (Slane), and <span class="aside-code">TH</span>.
+        </p>
+        <p>
+          Empty cells, dash placeholders (<span class="aside-code">---</span>), <span class="aside-code">N/A</span>, and lone punctuation (<span class="aside-code">?</span>, <span class="aside-code">.</span>) are excluded from response counts. Explicit negative or uncertain replies (e.g., <span class="aside-code">No</span>, <span class="aside-code">Not sure</span>) are retained as valid qualitative responses and grouped cleanly under their own sub-category.
+        </p>
+        <p>
+          In <span class="aside-code">post_further_training</span>, participants could select multiple semicolon-delimited formats; sub-category counts reflect modality selections while the heading count reflects unique respondents.
+        </p>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Interactive Verbatim Popover -->
+  <div class="popover-backdrop" id="popover-backdrop" hidden onclick="handleBackdropClick(event)">
+    <div class="popover-panel" id="popover-panel" role="dialog" aria-modal="true" aria-labelledby="popover-title">
+      <div class="popover-header">
+        <div>
+          <div class="popover-kicker" id="popover-kicker">Qualitative Heading</div>
+          <h2 class="popover-title" id="popover-title">Verbatim Responses</h2>
+          <p class="popover-sub" id="popover-sub">Previewing participant entries</p>
+        </div>
+        <button type="button" class="popover-close" id="popover-close-btn" onclick="closePopover()" aria-label="Close verbatim preview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="popover-controls" id="popover-controls">
+        <div class="popover-cohort-bar" id="popover-cohort-bar"></div>
+        <div class="popover-search-box">
+          <label class="control-label" for="popover-search-input">Filter within preview</label>
+          <input id="popover-search-input" class="popover-search-input" type="text" placeholder="Filter quotes or IDs…" oninput="handlePopoverSearch(this.value)">
+        </div>
+      </div>
+      <div class="popover-body" id="popover-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // Complete 187-row dataset transcribed verbatim from phase-1-qualitative.csv
+    // Columns: [id, pre_benefits, post_benefits, pre_concerns, post_concerns, pre_workshop_hopes, post_workshop_gains, pre_heard_about_event, post_workshop_improvements, post_further_training, post_other_ai_comments]
+    const RAW_ROWS = [
+      [`GA0T1P1`, `1. To Society (Medical)  2. To get answers to general queries`, `Health Benefits`, `Fake news (How do you know the truth?)`, `Fake news (Main concern) - Privacy`, `A better understanding of AI (Its limitation and its capacity)`, `A lot of info.`, `I can't recall exactly probably an ad (or an email).`, `Subtitle text at the top of the screen.`, `Practical examples;`, `----`],
+      [`GA0T1P2`, `Mental Health. My one concern is not being replaced.`, `Illness detection + diagnosis + treatment outcomes.`, `Yes, because they don't fully understand it's human`, `Yes, because data oversight.`, `More knowledge`, `Surprised so many other people. Awareness of AI.`, `Age Friendly Ireland`, `-----`, `Other, please specify beow;`, `-------`],
+      [`GA0T1P3`, `-----`, `It will help me to use AI more for everyday things.`, `Not sure`, `Not sure`, `Understand a little better`, `More aware of the uses and how to use for better experiences.`, `Galway Walking Club`, `----`, `Group training;`, `-----`],
+      [`GA0T1P5`, `Can help with writing documents and help with genealogy research`, `Can assist in many day to day tasks. Planning vacations. Formatted docs & correcting grammar. General information gathering and spell check.`, `Yes, because it can be used for misinformation.`, `Yes because, it can be used for evil.`, `More insights into possible users.`, `More knowledge benefits and dangers of AI.  More knowledge about AI.`, `Online, Whatsapp Group, Galway Walkie Club`, `-----`, `How-to guides;Practical examples;Short video explanations;`, `-----`],
+      [`GA0T1P6`, `General Queries. Used to prepare a scientific abstract`, `Functioning as dynamic. Member of society.`, `Not sure`, `Yes because, vulnerabilities dependance.`, `More knowledge of AI. How to use for complex tasks.`, `Curiosity to learn more.`, `Whatsapp from Galway Walking Club friend.`, `Maybe an hour longer.`, `How-to guides;Interactive activities;One-on-one training;Group training;`, `----`],
+      [`GA0T2P2`, `---`, `---`, `Yes because the unknown`, `no`, `Knowledge of AI`, `A better understanding of AI`, `Age Frienldy`, `--`, `How-to guides;Interactive activities;Practical examples;Group training;Short video explanations;`, `Very interesting, thanks`],
+      [`GA0T2P3`, `Retired (education)`, `Google maps, general information + medical information`, `Yes because don't know enough about it / Not sure`, `Not sure / not hugely, but I wish I knew more`, `Knowledge about AI (what it is. Is it already on my computer/ phone e.g. microsoft edge?). Maybe formulate policy!`, `A very good exploration of what AI is, how it is used and for how long we have actually been using it. It's here! I'm using it and the sky hasn't fallen :)`, `Over 55's show Galway`, `No, very well presented`, `Group training;Short video explanations;`, `--`],
+      [`GA0T2P4`, `---`, `Medical. Assisted technology for the elderly, vulnerable especially`, `Yes because privacy reason / Not sure`, `Yes because Security & Privacy`, `Learn about AI & its advantages & disadvantages`, `Understand a little more than before attending this workshop`, `Through a ladies club`, `--`, `How-to guides;Practical examples;Group training;Short video explanations;`, `--`],
+      [`GA0T2P5`, `I don't know`, `Its making life + work more convenient`, `Yes because ----`, `Yes because it seems to be everywhere + very few people, including myself are aware of that`, `Hear a bit about AI, build up my understanding.`, `An understanding of AI`, `Through email`, `NA`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;Short video explanations;`, `Very informative`],
+      [`GA0T3P2`, `---`, `Information`, `Not sure`, `At the moment no`, `Better understanding of the current conversations around AI`, `Knowledge, team discussion interesting`, `Advertised on internet, via facebook.`, `----`, `Interactive activities;How-to guides;Practical examples;Group training;Short video explanations;`, `----`],
+      [`GA0T3P3`, `Maybe Future AI - USE - MEDICAL USE. HELP TO RESEARCH MATERIAL ETC. AI - ON WHATSAPP? HOW TO USE IT.`, `Ease of researching material. Google will help me more frequently`, `Yes because ----`, `Yes because too much private data stored / question of bias`, `An understanding of how AI may impact my life. In a positive way in the future.`, `Lots of information about AI. Met some wonderful people + presenters.`, `From a local's women group I am a member of`, `-----`, `How-to guides;Practical examples;One-on-one training;Group training;Short video explanations;`, `------`],
+      [`GA0T3P4`, `Quick answers`, `----`, `Yes because, It is so hard to know what is real or fake.`, `Yes because I don't know who is controlling it`, `More understanding of AI and its benefits.`, `----`, `Social Media (E-mail)`, `-----`, `How-to guides;Practical examples;Short video explanations;`, `I am using it unknowingly, but I will probably use it more now that I know what I am using.`],
+      [`GA0T3P5`, `Research subjects that are value to me.`, `Improves daily life by providing more information easily in a huge range of subjects.`, `No`, `No`, `I would like to learn how best to use AI.`, `Info on how AI is already being used`, `Online`, `Script visibility at the top of the screen`, `Practical examples;`, `------`],
+      [`GA0T4P1`, `-----`, `Maybe an old age, we might benefit from Robots. Medical Supports, X-Rays etc.`, `No`, `Yes, because extreme damage of cable on those. Over dependent on AI.`, `More understanding of AI`, `Better understanding of AI.`, `Knocknacarra group`, `No`, `Interactive activities;`, `----`],
+      [`GA0T4P2`, `Hopefully to keep people in their own home longer`, `Advances in Medicine.  The possibility of living independently longer.`, `Yes, because privacy`, `Yes because, brain stimulation. Less social interaction`, `Information for the future`, `The wider aspects / uses of AI.`, `Online`, `-----`, ``, `------`],
+      [`GA0T4P3`, `Unconvinced of any benefits. Depends on the definition of AI`, `Didn't learnt anything new as regards relevant benefits of AI.`, `Yes, because it could be used for less than ideal/evil things. Can't trust the info. Poor experience with ChatGPT for useful, serious totally wrong info. About planning permits. Intended report. Not sure - so many questions and concerns related to the role of experts versus AI. And how to ensure AI is unbiased, ethical and accountable.`, `Yes because, some concerns before workshop - environment trustworthy info. Government investment in systems and keeping them up to data (i.e. regular updates of software). Much of this direction is driven by profit making and not social.`, `Share my views. AI is a new intervention with massive rather than small changes. Many people seem to be encouraging its use in tiny things.`, `Meet a few acquiantnces I haven't seen for a while.`, `Whatsapp announcement from Westside Community Development officer.`, `1st speaker Paula spoke very fast. I would have preffered if she paused occasionally and used link phrases between slides. My impression was the group was generally well educated and economically comfortable - what about others?`, `Practical examples;`, `It is not magic answer to all problems. Need to think though what is the problem and what is needed rather.`],
+      [`GA0T4P4`, `Text for social media posts for work. Others I cannot think of`, `Support as I grow older with physical tasks. Help with medical assessments. Help with investigating options for insurance etc.`, `I fear we will rely on it too much and use our brains less! Also environmental, privacy concerns impact!`, `Yes because, still concerns for environment, privacy and using own brain for tasks.`, `Better understanding of how AI works and how it might support older people I work with`, `Better understanding of how AI works.`, `Received email`, `I would have liked more time to discuss Q3 at table. One person dominated conversation so all views weren't heard.`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;Short video explanations;`, `I am happy to hear some AI is not harmful to the environment.`],
+      [`GA0T4P5`, `I use AI to find the information. Because I work as a PHD researcher sometimes I use it to correct my language (as a non-native English speaker). I also use AI (Chatgpt) to create image to aid my research. In my personal life, I sometimes use it to have fun (jokes, chat).`, `Help a better daily life activity.`, `It might provide misinformation`, `Yes because, we don't really know how AI will direct human being and the world.`, `How to make good use of AI. How to avoid disadvantages from AI.`, `Different opinions from people. Information about how AI works and it impact.`, `From my  colleague in the University`, `-----`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;`, `-----`],
+      [`GA0T4P6`, `----`, `----`, `Not sure`, `Dependence of AI. What if it breaks down`, `Information`, `-----`, `Online`, ``, `Group training;`, `------`],
+      [`GA0T5P1`, `For routine information gathering and giving in all areas of life`, ``, `Yes, because I don't know about it sufficiently and its far reaching implications`, ``, `To broaden my knowledge of AI`, ``, `Social Media`, ``, ``, ``],
+      [`GA0T5P2`, `Speeding up procedures in Health Situations.`, ``, `Yes because of safety, fake information, confidentiality, privacy`, ``, `A better understanding of it all`, ``, `I received an email from Age-Friendly`, ``, ``, ``],
+      [`GA0T5P3`, `Knowledge, News, Research, Validation of recommended medical interventions.`, `Information, research, verification of fact and information sources.`, `Yes/ Not sure. Because Confidentiality, Fake news, privacy etc.`, `Yes because mixed / Not sure`, `Better understanding of the beneits of AI & how it can help me navigate life's challenges.`, `--`, `Galway Walking Club`, `Follow up demonstration of chat gpt, practical ways it can support older people`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;Short video explanations;`, `Too many to mention but also (unclear) about the possibility of how it will enhance my life.`],
+      [`GA0T5P4`, `To get information. To check information as regards its veracity`, `--`, `Yes because I have doubts that the information may not be true. Privacy concerns. Can't rewind or delete - I think!`, `Yes because I don't feel in control sometimes.`, `Familiarity with AI. Confidence using it. How to make pictures. Chat gpt.`, `More confidence, more knowledge. Optimism in the use of it - not to be holding back.`, `Through the Knocknacarra Ladies social group`, `As the speakers were using the micriphone, their words were inverted or (unclear) at the bottom. Better for these at the back if they were on top. I'd have (unclear) more. I should have been informed better. It was great. Many thanks`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;Short video explanations;`, `--`],
+      [`GA0T5P5`, `If its application helps with medical procedures.`, `Health benefits. Help with the composition of ideas`, `Yes because I do not understand its limitations relative to safety or confidential.`, `Yes because the elimination of human contact, security, privacy`, `An information about AI. More explanations relative to its uses & limitations. WIll it get rid of workers?`, `the exchange of ideas. To know where I am now using AI. The confidence to explore this subject`, `At my ladies club knocknacarra, Galway`, `It is well organised. I had difficulty understanding/hearing the responses after the presentations.`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Short video explanations;`, `Thank you`],
+      [`GA0T7P1`, `---`, `it definitely makes life much easier. I would like to learn more but have a lot of concerns.`, `Yes because where it might end up without my consent`, `Yes because you don't know where it's going`, `Information and to share with other people from different countries`, `I really enjoyed it meeting different people and ideas. Thank you for running it. I'm glad I came.`, `From a whatsapp group in exercise class group`, `--`, ``, `--`],
+      [`GA0T7P2`, `Health improvements`, `--`, `Yes because it will cause unemployment`, `Yes because I hope my grandchildren will have jobs`, `A little understanding`, `--`, `Senior Times`, `--`, ``, `--`],
+      [`GA0T7P3`, `Answer my questions quickly, does research for me, might be helpful when I am sick to give the right diagnosis`, `Practical uses for everyday life: shopping, banking, maps, research, creating images etc., translating`, `Yes because it could lead to the death of creativity, loss of jobs`, `Yes because both, you have to be critical, think for yourself, see the good/fake from the bad`, `Not sure, will know at the end`, `I knew more or less all that I heard`, `Through Galway City Partnership`, `more hands-on approach methods, demonstrations, practical tips`, `Interactive activities;Practical examples;One-on-one training;Other, please specify beow;`, `--`],
+      [`GA0T7P4`, `Do not know anything about it`, `I do not think it makes much difference to me, advancements in health care are the most beneficial`, `No`, `No`, `Some knowledge of AI`, `I did not know anything about AI on what it was, now I do.`, `Through older peoples council and irish senior citizens parliament`, `--`, `How-to guides;Practical examples;Group training;`, `I am not concerned about it like some for myself`],
+      [`GA0T7P5`, `No idea`, `Ease of access to information`, `Yes because its a dumming down of human intelligence`, `Yes because the impact on human intelligence going forward will be problematic. Also the impact on employment could be horrendous`, `A level of understanding of what AI will bring to my life`, `The insidious way that AI is now controlling every aspect of our lives`, `A post from GCCN`, `--`, `How-to guides;Interactive activities;Practical examples;Group training;`, `It's frightening.`],
+      [`KE0T1P1`, `Connecting with people`, `Convenience, which is overrated`, `No`, `Privacy, accountability, quality of information, overreliance on data of unknown origin`, `Basic understanding of AI tools that might help me more`, ``, `Online`, ``, `Practical examples;Other, please specify beow;`, ``],
+      [`KE0T1P2`, ``, `Relevant in certain situations, but not always beneficial only indication`, `Not sure`, `No policies are in place for data protection`, `A better understanding of AI`, ``, `From Age Friendly Ireland`, ``, `Group training;`, ``],
+      [`KE0T1P3`, ``, `As regards helath, I think it would be very beneficial in flagging a problem early`, ``, `yes becauseI would be worries in case personal data would be wrongly shared`, ``, `-`, ``, `no`, `How-to guides;`, `no`],
+      [`KE0T1P4`, ``, `Support with useful informations`, `No regulation on the industry`, `No`, `How best to block AI`, `(It was) enlightening about AI risks`, ``, `All good. Well done!`, `Short video explanations;`, `No`],
+      [`KE0T1P5`, `Research`, `Health, Research, La**d [third word unreadable]`, `Energy demands of data centres. Technology replacing direct human interaction`, `Replacing human contact, big corporation dominance, breach(es) of privacy. Who is doing AI? Who controls it?`, `Perspectives on how AI can be of benefif`, `A broader understanding of AI. Some reassurance that EU is taking steps`, `Email from a contact.`, `?`, `Practical examples;Short video explanations;Other, please specify beow;`, `It needs to be reined in, needs to be made more transpar(ent)`],
+      [`KE0T2P1`, `Information.`, `Information, medical diagnosis, directions, shopping, instructions for various tasks`, `Not sure.`, `not sure`, `More knowledge/skills/awareness`, `I don't mind sharing my info. I do have concerns about disinformation influencing people's decisions about many things, especially political, and opinions about many things in the world`, `Active Retirement Group in Dingle.`, `We older people have failing hearing, I found it hard to hear people at my own table, with background chat at other tables.`, `How-to guides;Interactive activities;Practical examples;Short video explanations;`, `-`],
+      [`KE0T2P2`, `Guiding me through new technology.`, `Accessibility to information, but the potential dangers of how personal information can be incaded and who has access to/own your own information`, `Would it compromise my privacy.`, `yes, because privacy of personnel data nad use to plague me with products to purchase`, `How to access AI safely and relevant to me.`, `Sharing of opinions and the fact that opinions might improve AI`, `ARA Dingle.`, `-`, `How-to guides;One-on-one training;Practical examples;Short video explanations;`, `mind blowing at times - can make you feel paranoid`],
+      [`KE0T2P3`, `Time saving on tasks, reminders, creating summaries of docs, searching for information. I'd like to be able to navigate websites collating info from different sources. Buses from travle to killorglin between 8 am and 10 am. To fin contact info from websites because i am blind. Easies retrieval of podcasts, to get 1hr into a podcast would be great (can't do it at the moment). Train station out of hours assistance`, `Acces to information (verify trustworthy information) media source. Veracity of the source. Is this an AI or human artificial. Liked the Q table. Medical interesting. Watch arla (not readable) How to acces data. No regulation, is there an ai specific regulator?`, `Yes, the voice+text to be concerned about where is stored while it goes I'd prefer for it to be anonymised`, `Yes, because who data is shared with. Loved the token idea for access.`, `Access the media landscape to access info more easily, cooking assitant give me something I can make with that is healthy. Accessing previous entertainment-quickly- at moment that would take 10 min. AI assistant to emails to summaries recent emails- time saving`, `Media literacy (online) medical records smartwatches (medical) gleucom (insulin) file formats, hearing aids`, `Through ICBI my PPN. It happened that It was nearby`, `In person Great idea;  products we can play with; facilitator pupil teacher ratio; attendance; facilitation to attendee ratio`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;Short video explanations;`, `Do shopping via ai feature, no banking over AI, transport example`],
+      [`KE0T2P4`, `Not sure but hopefully it will help where porsonell are in shortage.`, `Medical especially in the diagnostic. Sceptic about Media which are (unreadable) controlled ie BBC`, `No.`, `yes because privacy mainly`, `Get some relevant info to help when connecting with AI.  Ie Vodafone Toby which I was already in contact with today.`, `opened my mind more to AI especially how it is being used even though I do not know it`, `Library Poster.`, `Perhaps longer time so that people could get involved with different groups`, `Interactive activities;Practical examples;Short video explanations;`, `It is coming so we just have to embrace it`],
+      [`KE0T2P5`, `Not sure really. AI overview when you google something?`, `AI can eliminate or reduce repetitive chores like checking medical scans etc - but leads to loss of jobs. All apps seem to use AI, making life easier generally`, `Not sure.`, `Data privacy / who owns / security`, `Knowledge about AI applications in my own life.`, `Broader knowledge of pros and cons of AI in daily life.`, `Word of mouth.`, `All good - high standard of presentation and facilitation of dicussion`, `How-to guides;Interactive activities;One-on-one training;Practical examples;Group training;Short video explanations;Other, please specify beow;`, `A necessary part of modern life but one must be wary of its dangers`],
+      [`KE0T3P1`, `Getting information (e.g.) Sat nav`, `iphone, GPS, banking, predictive text`, `Risks from scamming, identity theft etc`, `Yes - We need to be more informed (its) our responsibility`, `Better understanding of AI, and how best to manage my usage to eliminate risk`, `sharing opinions - like minded`, `Public notice`, `No. I was satisfied with the workshop venue, personnel - all good`, `Interactive activities;Practical examples;Short video explanations;`, `Useful but we must be wary and itr must be regulated`],
+      [`KE0T3P2`, `Learning and connecting with others`, `Most daily functions have ___ AI application once you are aware`, `Its ability to be fake`, `yes - its abilitty to fake anything`, `Learning more`, `Understanding is better and for vigilance.`, `Word of mouth`, `speed up discussions`, `Short video explanations;How-to guides;Interactive activities;Practical examples;`, `Its everywhere - __ aware`],
+      [`KE0T3P3`, `To help me keep up with changing technology and how it will affect me as I grow older. I dont want to be left behind. Im still mentally active and hgope to remain so! My curiousity needs tro be fed and my desire to stay involved in the changing world around me,`, `You must use your own thinkinh on everything. Ask questions, uder your own thinking. AI has great qualities but is open to misuse`, `No`, `Yes  - beacsue it is invasive and is taking our control ocer personal matters away`, `Knowledge on AI's working and possible dangers it might cause me in my older yrs.`, `To maintain your individuality ask questions, be on alert continually`, `My daughter told me as Im inbolved with ______ club in _____ and I thought our group might learn something from attending.`, `Make training abailable to smaller hroups community and inclusiveness to capture the elderly`, `Interactive activities;Practical examples;Group training;Short video explanations;`, `Im now aware of AI and how it has invaded my life for both good and bad`],
+      [`KE0T3P4`, `Easy access to information`, `I believe it offers me an opportunity to receive good information`, `Fear of the unknown, any pitfalls`, `Yes - because Im of the view that AI is sharing info more than I thought.`, `Learn how to use it (AI) regularly`, ``, `Library - manager pointed it out to me.`, ``, `Practical examples;One-on-one training;Group training;Other, please specify beow;`, ``],
+      [`KE0T3P5`, ``, `One needs to be more ware when signing up for loyalty cards, buying online etc.`, `Dont know enough about it`, `Yes - eould not be confident about its uses.`, ``, ``, ``, ``, `Practical examples;`, ``],
+      [`KE0T4P1`, `Speedy information on all topics.`, `Getting answers to questions posed (daily use). As I'm 80 - AI in medicine should prove invaluable`, `Apparently the smartphone listens in to conversations - which then exposes one to ads.`, `yes because there seems doubt about any controls over it - the EU attempt not being followed by the other powers.`, `Learn more about AI - discover the pros and cons.`, `A greater awareness of the extent of AI`, `Through a friend.`, `well structured`, `How-to guides;Practical examples;Short video explanations;`, `so little opportunity in ordinary life to ask questions - it is embedded all around us.`],
+      [`KE0T4P2`, `Phone. Alexa. Gadgets I think?`, `use of technology. chat gpt`, `Yes, because Invasive.`, `yes because it may bring about the demise of human interaction`, `More insight about AI. Both positive + neg. impact?`, `greater awareness reinforces need to be careful`, `Through my gym class The Sequel Way in Farranfore.`, `more regular workshops`, `How-to guides;Interactive activities;One-on-one training;`, `a useful tool - but need caution`],
+      [`KE0T4P3`, ``, `More information, easy accessable. Question you decision-making. Enhance your decision.`, `Yes, because it takes away from creeative activity human brain perhaps enhace it.`, `yes because concerns with data privacy`, `Knowledge how to use for future work. Opportunities, course to take part in. Keep up with kids, teenagers.`, `more knowledge`, `Eventbrite.`, `-`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;Short video explanations;`, `-`],
+      [`KE0T4P4`, `Stream line process, user friendly.`, `Ai is a good guide & may help with day to day things. However it needs to be questioned firstly & personally would not sue as a decision maker`, `Yes, because GDPR, abuse of AI, security, personal safety.`, `yes because as before workshop this are security & data concern`, `A clear understand of how AI works, benefits.`, `It was great to hear how others think about AI`, `Advert at Kerry Mobility Centre.`, `It would be great to have a full day event to discuss further`, ``, `-`],
+      [`KE0T4P5`, `Health relatable matters, monitoring. Assisting with research.`, `health. Assist with household chores etc.`, `Privacy concerns.`, `yes, because privacy`, `Improve my knowledge of Ai - benefits etc.`, `Further my knowledge re AI - Benefits + Drawbacks`, `Mobility Genie Farranfore, Kerry`, `Frequency of workshops - quarterly at least.`, `How-to guides;Practical examples;Interactive activities;Group training;Short video explanations;`, `no`],
+      [`KE0T5P1`, `I have no experience so I don't Know`, `Trying to understand about AI the explanations were so true we use AI every day without realizing it`, `No`, `-`, `To learn more about AI and bring it into my life`, `A lot of unknown knowledge and awareness`, `I heard through the Internet`, `No, I enjoyed`, `How-to guides;Practical examples;Short video explanations;`, `-`],
+      [`KE0T5P2`, `I am unable to form an opinion as have not used AI`, `Information on health matters but be careful to verify information`, `No`, `Yes, to be more aware of verifying information and sharing it`, `To get information on AI`, `More awareness of AI and to be more careful of verifying and sharing information`, `Age friendly Email`, `It was very informative`, `How-to guides;`, `Learn to embrace it but be cautious about it`],
+      [`KE0T5P4`, ``, `Health benefits`, ``, `Yes`, ``, `A lot`, `From my local Probus Group`, `-`, `Practical examples;One-on-one training;Group training;Short video explanations;`, `-`],
+      [`KE0T5P6`, `?`, `Check stop look rethink`, `Yes`, `Not sure`, `Knowledge and familiarize`, `-`, `Active Retirement group`, `Have more details about financial benefits, etc, investment being open to others interested, privacy and trust being eroded`, `How-to guides;Practical examples;One-on-one training;Short video explanations;`, `Taking away human control`],
+      [`KE0T6P1`, ``, `to know where we are going (wayfinding)`, `Yes.`, `yes because I think its safe`, ``, `I (unreadable) interested and aware of the things it can do.`, ``, `No - it was great I could see and hear`, `How-to guides;Interactive activities;One-on-one training;Group training;`, `I had a lovely time, thanks.`],
+      [`KE0T6P2`, `Access to information e.g transport option accessible facilities?`, `Access to information but necessity of being skeptical about that informaiton. Being aware of vested interests in supplying information.`, `Yes, because how information will be used/control of information`, `yes, because as above re benefits, misuse of information, fraud, deepfake`, `Clarity on implications of AI. Will it help provide better facilities for seniors in society. Overcome ageism. Acknowledge contribution of older people.`, `positive information with facilitators, presenters & participants`, `From my daughter in training x development. From friend, facilitatoes, had info from MTU.`, `building could be signed clearly, as this was Fexco - (maybe obvious)? Otherwise super faiclity`, `Group training;`, `Like the internet - required strict monitoring. Will companies invest in this or will billionairs control it all`],
+      [`KE0T6P3`, `More to info. Living in modern life`, `information, knowledge that most of healh (?) is have AI involves check, (unclear) on more info`, `Stealing your identity.`, `no`, `More knowledge.`, `info on the benefits and (unclear) of AI`, `Friend.`, `yes`, `Group training;Short video explanations;`, `-`],
+      [`KE0T6P4`, `Checking some information + facts. Stimulation etc.`, `more information on a wide range of topics`, `Its potential for misuse`, `yes it's possible misuse in fraud`, `Some useful information on the subject of AI.`, `more information`, `From Senior Citzens Parliament`, `-`, `How-to guides;`, `learn to be so careful`],
+      [`KE0T6P5`, ``, `we have to take a interest but it is complicated. I will keep interested.`, ``, `-`, `I need to know what the future is going to be.`, `I will take more of interest`, `Through my Probus Club Churchill`, `Curious to know more`, `One-on-one training;Group training;`, `-`],
+      [`KE0T7P1`, `Useful for finding information, diagnostics for healthcare`, `Can be useful for home assisrtance for the elderly and medical monitoring`, `It makes it hard to figure out what's "real" e.g. deep fakes. Tracking also an issue with privacy ais is energy consumed by data centres`, `Yes because data harvesting is an issue. Can we trust AI? Its a tool not the ultimate source of truth. Human judgement is also important`, `Interested to hear about care for the elderly as my parents both have dementia`, `Learned that others have the same reservations about data storage and privacy`, `via a friend`, `No. The workshop was interesting and we had a good discussion`, `How-to guides;Practical examples;`, `No`],
+      [`KE0T7P2`, `Beneficial in carrying out digital searches. Queries with institutions like baking etc`, `Streamline searches easier but only a search tool, not definitive, sports training handy tool but again the info recorded is not always accurate`, `Yes, fraud concerns`, `Yes because is my recorded data anonymised? If not who has access to it?`, `A better understanding of AI`, `Knowledge of AI`, `Invite through my work. Crime Prevention officer- An garda siochána`, `-`, `Practical examples;Short video explanations;`, `Ai is a useful tool it is everywhere impossible to avoid`],
+      [`KE0T7P3`, ``, ``, ``, ``, ``, ``, ``, ``, `Short video explanations;`, ``],
+      [`KE0T7P4`, `Automation (Home), streamline projects & processes, syntax checking for email etc. Travel research and transportation information. Food recipes; quick queries etc`, `automate tasks and chores, get to information more efficiently`, `Yes, because control by the US billionaire class & far right government 'Misuse' use in military/state surveillance/conflict`, `yes because use of my data especially by large US corparates not subject to EU regulation`, `I have an open mind, just interested in the research topic`, `good discussions about the use of AI`, `MTU email + Haithem Afli`, `A suggestion for future worksops: real world examples of how AI can be used by bad actors to phish (unreadable) etc.`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;Short video explanations;`, `AI has huge benefits for all once its used the 'right' way`],
+      [`KE0T7P6`, `Don't know`, `still not sure`, ``, `I worry about security and shared information`, `knowledge about AI (Information)`, `-`, `Through my probus club (churchill, tralee)`, `not really`, `How-to guides;Practical examples;Short video explanations;`, `not yet`],
+      [`KE0T8P1`, `reading newspapers on BorrowBox`, `-`, `Not sure`, `Yes/not sure (both ticked)`, `Better knowledge of the working of AI`, `-`, `Library`, `-`, `One-on-one training;`, `-`],
+      [`KE0T8P2`, `Not sure.`, `health issues`, `Yes, because it is invasive.`, `yes because it is not transparent`, `More knowledge of AI and its workings.`, `it confirmed my unease at (unreadable) veracity of informaiton online`, `From a friend.`, `-`, `Practical examples;One-on-one training;Short video explanations;`, `it needs to be regulated more stridently and used in conjunction with human interaction`],
+      [`KE0T8P3`, `Composing email. Lesson Plans.`, `better diagnostics in medical. better decision making`, `Yes, because Employment issues (taking jobs) information security + how that information is used.`, `yes because security issues, manipulation issues`, `Better understanding of AI`, `better understanding of AI`, `Email`, `more information - less discussion`, `Interactive activities;Practical examples;One-on-one training;Group training;`, `-`],
+      [`KE0T8P4`, `Chat GPT.`, `chsat gpt`, `Yes, because not enough knowledge.`, `yes`, `Knowledge`, `-`, `Friend.`, `-`, ``, `-`],
+      [`KE0T8P5`, `Help with work tasks - preparing docs, comms, presentations etc. Vast deep knowledge at finger-tips. Research. How to do stuff. Writing.`, `Ability to research & guidance on how to complete tasks - both in work & everyday life, Productivity - facilitates writing & proofing work documents, presentations etc, getting recommendations, summarising long or complex document`, `Yes, because impact on jobs - making employees redundants.`, `yes because it's all pervasive, hard to differentiate what's true, genuine. Risk to jobs is significant`, `- Understanding of how older people use AI currently. - Insight into how AI may be useful more optimally to improve lives of older people.`, `Increased understanding of how pervasive & common AI is in everyday life of older people. Concerns of older people regarding AI.`, `RDI Hub invite.`, `-`, `Group training;Short video explanations;`, `pros and cons aplenty!`],
+      [`KE0T9P1`, ``, `-`, `Mis-use of my information.`, `yes because of my personal information, e.g. loyalty card from food stores`, `My mind is more open about AI. - Lots to think about. I am motivated to inform myself.`, `I have woken up about the use of AI - I just need to upskill on checking information`, `From a friend.`, `No - its very well presented - lots of helpters around - very positive atmosphere - thank you all`, `How-to guides;Practical examples;Interactive activities;One-on-one training;Group training;`, `-`],
+      [`KE0T9P2`, `Enjoy You Tube. Google Maps very helpful.`, `-`, `Wrong health information / less and less human contact.`, `yes because false information`, `To know more about Ai for own sake and so that I can inderstand what young people are talking about when they refer to AI articles.`, `-`, `My son wiek here in the Hub.`, ``, `Short video explanations;`, `it is scary`],
+      [`KE0T9P3`, `Hope to know after today :) Hope it can keep organized as I get older. Remind me of important tasks should I forget. Help me keep in contact with family, friends should they be concerned. Also share info with neighbours who have early dementia how to remain independent longer.`, `to help me keep up with ongoing changes with banking etc. Also to prepare for memory issues that can be helped by AI.`, `Yes, because I don't know enough aboout whatto accept and what to ignore.`, `yes because it's hard to keep up with the speed of change and I wonder how I'll cope later on.`, `Info, info.`, `Less fear of AI while also becoming more aware of its benefits and to pass it on`, `From our Active Retired Group, I think!`, `not yet - looking forward to the libraries events`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;Short video explanations;`, `-`],
+      [`KE0T9P4`, `Health`, `health`, `Yes`, `yes because I know who has access  to my private information`, `More confidence`, `awareness of dangers of AI`, `Friend`, `none as it was excellent - all staff extremely helpful & accepting of my ignorance`, `Group training;`, `none.`],
+      [`KE0T9P5`, `Provides me with information which I can use to make my own Decisions`, `Benefits obvious But A/Disadvantages are in wanting (unreadable) to engage with real people in doing business`, `Yes, because Don't trust providers of AI services`, `yes, because no trust platforms / no trust in regulations`, `Information on risks`, `Save confidence that research is being done`, `Collague in Probus group in tralel`, `focus on risks. We do not need information on benefits`, `Other, please specify beow;`, `we live in communities & societies. AI treats us as consumers "We are the product"`],
+      [`LI0T1P1`, `To get a feel for AI, hearing how to navigate it on the internet`, `It concises information on different topics and helps with answers to any questions we might have.`, `Not sure`, `Yes, It may take over all logic thinking for tasks.`, `To get a bit of understanding of AI`, `A better understanding of AI. Before this one would have a fear of AI.`, `Limerick's 50 Plus event today`, `Further training. Specific training.`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;Short video explanations;`, `Use common sense to see what is true & what is false.`],
+      [`LI0T1P2`, ``, `Awareness of some of the positives and negatives of AI.`, `I don't know how much information is being collected.`, `Not sure`, `Learn something new. Meet people. Hear others views.`, `More aware of how often I am using AI.`, `Senior Times Workshops & advertisements`, `More about how AI is being used in all areas of life.`, `How-to guides;Interactive activities;Practical examples;One-on-one training;`, `More information on the regulation or no regulation of AI`],
+      [`LI0T1P3`, `Saves time`, `Can be used as a tool in more aspects of my life than I realised. Can help with faster access to information, health, security.`, `Yes, I have come across some unreliable information`, `Yes, AI should be used as guidance. Need to fact check.`, `Learn something new. More awareness of AI`, `Broader awareness of AI in our everyday lives.`, `Limerick City & County Council`, ``, `Interactive activities;Practical examples;`, ``],
+      [`LI0T1P5`, ``, `Use of smart watch for health benefits; Clubcard usage in supermarkets; Use of Alexa`, `Security issus & unemployment of skilled workforce`, `Yes, because security issues and the accuracy of information`, `Knowledge of AI usage and discuss with others how we use AI every day. Be more aware of AI in our everyday lives e.g. medical reports, club cards in supermarkets etc. Be more confident using AI.`, `More knowledge on using AI in everyday circumstances. Got more ideas from listening to others on the day. Very informative and well delivered workshop. Well worth attending.`, `Online facebook`, `Difficult to hear individuals feedback, make smaller groups. But generally very good workshop today.`, `Interactive activities;Group training;`, `Just feel that elderly people need more education in this area, maybe classes in local communities, libraries etc., retired groups; should be educated more. Could elderly people be provided with ipads or basic phones through a government initiative?`],
+      [`LI0T2P1`, `It provides relevant information that I've looked for about a subject.`, `Easy access to information that I've looked for.`, `Yes, because i worry about transparency and where the information goes to, and whom`, `No`, `Information on the safe use of AI`, `More information on the use of AI in our daily lives.`, `Facebook`, ``, `Short video explanations;`, ``],
+      [`LI0T2P3`, `instant answers whether misinformaiton or disinformation!`, `Access permitted by me not "all access"`, `Yes, I would be concerned that "thinking for myself" would be diminished by constant use of AI.`, `Yes, because "EU law" should ensure permissions are personalised to user`, `Knowledge`, `Focus on my own ideas.`, `Trish in MIC`, `How to reflect accuracy in AI. It seems like now it is incorporated in each app used. More transparency.`, `How-to guides;`, `Where will it all end up? To infinity and beyond!`],
+      [`LI0T2P4`, `Information driven tech is very useful`, `Yes, will help me in my project for making historical video`, `No`, `Yes, Security; False news & stories`, `Cannot get enough info on AI`, `Better/Clearer understanding of AI.`, `Facebook`, `Roll out Age-Friendly AI to community specific groups such as Mens and Womens Sheds, Active Retirement Groups, Sports Groups, Town Halls etc`, `How-to guides;Short video explanations;`, ``],
+      [`LI0T2P5`, ``, `Very good but have to be carefully mentioned`, ``, `Yes because mention carefully, Not sure`, ``, ``, ``, ``, ``, ``],
+      [`LI0T3P1`, `Makes step by step process faster; Decision making`, `Medically; Shopping; Travelling`, `Yes, security, fake info`, `Yes, because vulnerable users & their ability to understand the risks of sharing data`, `More ideas on handling AI related processes now & in the future`, `Information & clearer understanding of implications for people more vulnerable than myself`, `From a friend`, `Short background info on data on data protection & the dangers of sharing too much before we discuss the scenarios`, `How-to guides;Practical examples;Short video explanations;`, `The future for my age group could be for even more independence and useful lifespan`],
+      [`LI0T3P2`, ``, ``, ``, ``, ``, ``, ``, ``, ``, ``],
+      [`LI0T3P3`, `Efficiency, Access, Speed, Greater work opportunities`, `My use of a smart watch as a health check to monitor heart rate, google maps, loyalty cards`, `Yes, safety & bias`, `Yes, because how my personal info is stored & used. You cannot believe everything you see and read`, `Further training opportunities`, `A much improved knowledge of AI. How the loyalty card that I use regularly is used to store so much info`, `Friend`, ``, `Short video explanations;`, ``],
+      [`LI0T3P4`, ``, ``, `Yes, my understanding of it isn't good enough`, ``, `I hope to learn about ChatGPT & how to use it`, ``, `In the media`, ``, ``, ``],
+      [`LI0T3P5`, ``, `Makes life easier`, `Yes, is the information always reliable?`, `Yes, regulation; use of data and where it goes & how it's used`, `A knowledge of AI`, `Better understanding of AI`, `Through an e-mail from Age Action`, `More information about products/apps that are available to move/help older adults to go forward`, `How-to guides;Interactive activities;`, `Would like to know more about product development for assisting living independently after 80!`],
+      [`LI0T4P1`, `Ease of access to information. Autonomy`, `Quite a lot but caution for myself. I'm now more acutely aware of prevalence of AI in our lives. It's for me where my data goes, who is my data sold on to, where does GDPR come into all this.`, `No`, `Yes, because I'm now much more aware of how dominant AI has become unknowingly to us!`, `More information on what's available; The future of AI & benefits to ageing.`, `A lot, enjoyed the conversations and John's (facilitator?) valuable info imparted to us, Thank you.`, `Social Media`, `Less background noise from other tables, otherwise very good`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;Short video explanations;`, `Our daily activities are changing at a massively rapid pace`],
+      [`LI0T4P2`, `AI has huge benefits for me BUT it would be of much more benefit to me as soon as I learn, understand it`, `I understand that I use AI in many apps in my mobile phone and also when I use my laptop`, `Yes, I do not really fully understand all about it`, `Yes, I don't know how to avoid AI when I feel it is tracking me too much`, `how to increase my understanding and knowledge and usage of applications of AI`, `I'm beginning to understand how AI works`, `Senior Times magazine`, `Groups need more space; Noise was a problem`, `How-to guides;Interactive activities;Practical examples;Short video explanations;`, `How do we prevent AI doing stuff which might be unethical (e.g. in the medical field) or fraud (e.g. copying books without permission)`],
+      [`LI0T4P3`, `I don't know anything about AI`, `In some ways our lives are improved by its use.`, `I feel AI can steal my identity (photo). Also my work as an author of my Spanish textbook`, `Yes, sharing our information`, `Clarity about AI. Misinformation clarified`, `More aware of its use in our everyday lives`, `In the over 50s show, Limerick`, ``, `Interactive activities;Practical examples;One-on-one training;Group training;`, ``],
+      [`LI0T4P4`, ``, `Rapid information at your finger tips`, `Yes, my understanding of it is limited`, `No`, `Better understanding of AI`, `Clarified some of my concerns and questions. Feeling confident going forward.`, `email`, `No`, `Group training;`, `No`],
+      [`LI0T5P1`, `Don't know`, `AI is now in every area of our lives`, `No`, `Yes, because AI is moving very fast. Need to be some government regulation.`, `Information to enable me to understand & possibly use AI`, `Very useful. Stop, Think, Check. Don't believe everything you read/hear`, `Friend`, `Room a bit too small. Difficult to hear everyone at the table when we were all talking in the room`, `Group training;`, ``],
+      [`LI0T5P2`, ``, `That I use it a lot more than I realised - google maps, alexa etc`, ``, `No`, ``, `A knowledge of what AI is`, ``, ``, `How-to guides;Interactive activities;`, `No`],
+      [`LI0T5P3`, ``, `It keeps me connected; It's educational; It can be relaxing listening to music doing yoga; listen to meditation`, `No`, `Yes because AI knows too much about us`, `An understanding of AI`, `Not sure`, `Online`, `Reach the wider community`, `How-to guides;Interactive activities;One-on-one training;Group training;`, ``],
+      [`LI0T5P4`, `Keep me more connected. Make life easier`, `Not sure`, `Yes, It has gotten to the stage that tech companies can almost read our minds`, `Yes, how my data is disseminated`, `To learn more about AI`, ``, `Friend`, `I think it is quite good and informative`, `How-to guides;Practical examples;One-on-one training;Group training;Short video explanations;`, ``],
+      [`LI0T5P5`, ``, ``, `Not sure`, ``, `An understanding of what AI is & how it is being used & how I can recognise that I am using it!`, ``, `Internet`, ``, ``, ``],
+      [`LI0T6P1`, `Enhance my life, assist me, inform me`, `I found it very basic, I didn¡t really learn anything new. I was hoping for more indeep information. I would like to practicipated in more advanced events`, `Yes because it may replace humans in work forces where need high energy, may make mistakes on medical diagnosis`, `Yes because the same as prior to event`, `Better understanding of how AI can assist me in my normal life`, `.`, `Through so's even at hotel an event night`, `This was a basic introduction: would like follow up more advanced. The people in the scenarios seem to have low level of [ELLIGIBLE] a word least care to say`, `How-to guides;Interactive activities;Practical examples;Group training;Short video explanations;`, `It has regularly given me incorrect information so my trust currently is questionable`],
+      [`LI0T6P2`, `getting assistance in preparing speeches etc`, ``, `Yes`, ``, `Just information`, ``, `Adverts via I Phone`, ``, ``, ``],
+      [`LI0T6P3`, ``, `Health monitoring`, `No`, `No`, `Understan more about AI`, `-`, `Over so show in Limerick`, `A larger room, it was difficult to understand other people due to the noise level`, `How-to guides;Interactive activities;Practical examples;Group training;`, `it is all around us, we need to learn how to deal and how to manage it, all of us`],
+      [`LI0T6P4`, ``, `Information and learning of getting cookery receipes`, `Yes because spying to our privacy`, `Yes because do not pass-on information`, `More knowledge`, `Segments of AI itself`, `On over 50+ programme`, ``, `How-to guides;`, ``],
+      [`LI0T6P5`, `No idea`, `Efficient use of information`, `Yes, because it is working away but I don't know what it is doing`, `Yes because of lack of strong legislation around how companies use our personal information`, `Some knowledge on where AI si influencing me and how to interact with it`, `Being comfortable talking about it`, `It was advertised in over 50 show`, `Not easy to hear peoples views around tables due to noise level in the room. Suggestion: Facilitation to sit @ center of table instead of at the end of the table`, `How-to guides;Group training;`, `How do you identify authentic sources? Even when re research something online it isn't necessarily a true result because I don't have a list of "authentic sites"`],
+      [`LI0T7P1`, `Information`, `It's used in so many things now I don't even know about. Is neat for information i ask for but I don't trust it with information it sends me`, `Yes, because being scammed, privacy,control, bad advice`, `Yes because It is good but some people use it to take advantage`, `How to use it`, `I have a greater interest in AI now and want to learn more.`, `Senior Times`, `I'd like to learn how to use AI with confidence.`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Short video explanations;Group training;`, `AI classes`],
+      [`LI0T7P4`, ``, ``, `Not sure`, `No`, ``, ``, ``, ``, `One-on-one training;Practical examples;Group training;Short video explanations;`, ``],
+      [`LI0T7P5`, `Ordering goods online, Email contact with immediate contact back-fort, snail mail redundant`, `Connecting to the outside world in relation to banking, currency transfers which are automatic : Eg, Revolut`, `Yes because it can babify certain aspects of Commercial Business`, `Yes, because Further layers of security to prevent hacking through`, `Give me an insight into how older citizens can induct this tool into banking, online shopping ect and detecting scamming, privacy`, ``, `Senior Citizens show`, ``, `Interactive activities;Practical examples;One-on-one training;`, ``],
+      [`LO0T1P2`, `Found it useful when my son used it to repair an old photo of my dad`, `It would be on health issue`, `Yes who else can get my information on me`, `Yes, where all my information is held`, `A better understand of AI how it is run and how to use it`, `-`, `At the women's shed by teo ladies, who came down and spoke about the workshop.`, `No`, `Practical examples;One-on-one training;Short video explanations;`, `-`],
+      [`LO0T1P3`, `None at this time`, `Finding out information`, `Yes because you can't believe everything you see`, `Yes, because of misinformation and fraud`, `More understanding`, `unknow to myself i would use AI quite a lot`, `Women shed and library`, `No`, `How-to guides;Practical examples;Group training;Short video explanations;`, `Has its advantages and disadvantages`],
+      [`LO0T1P4`, `Very useful for researching and information on al aspect of life`, `Smart watch, chatgbt (the person wrote like that) ,alexa`, `Not sure`, `Yes because sharing of information`, `I would like to learn how to drive through all information provided`, ``, `In our local library`, ``, `How-to guides;Interactive activities;Group training;`, `Very good morning`],
+      [`LO0T1P5`, `Very useful especially for older people with understanding. Task may be made easier in future. Command/Response Field Facilitation.`, `Better understanding of the benefits and disadvantages`, `Yes because perhaps the producers and managers of AI need good ethics`, `Yes because goog ethical control are important`, `Understanding of the future direction of AI`, `Better focus (I thinks it that word) on AI issue`, `My wife`, `Well done. Follow through issues could be identified`, `How-to guides;Interactive activities;Practical examples;Group training;Short video explanations;`, `Well done`],
+      [`LO0T1P6`, `Its must to know now`, `Think sometime you can get your answers`, ``, `Yes, is the information is true or false`, `To learn about AI, how it works`, `Understand more about AI`, `Library-Come to Dundalk women shed`, `Tell about more to how to use AI`, `How-to guides;`, ``],
+      [`LO0T2P1`, `-`, `-`, `Not sure`, `No`, `More about technology`, `Need to learn more about AI`, `Age family Louth`, `More time for discussion`, `One-on-one training;`, `-`],
+      [`LO0T2P2`, `To understand many thing on social media`, `AI certainly has major benefits regarding health as an aid`, `-`, `No`, `To understand it little better`, `Better understanding of AI`, `From Age Friendly`, `-`, `How-to guides;`, `-`],
+      [`LO0T2P3`, `Allows me to use computer/phone ect`, `Monitoring of my health by identifing problems and help my doctor to take action earlier. Early detection of problems`, `No`, `Not sure`, `Basic knowledge of AI`, `Need more information from using AI`, `From Louth CO.CO (Community) Age Friendly`, `Into re what AI should we download into our computers`, `How-to guides;Practical examples;Other, please specify beow;`, `-`],
+      [`LO0T2P4`, `Being aware of AI generated information as opposed to "Real information"`, `It can gather information that you are unaware of but is constantly going on aroung you especially in regards to health`, `Yes, because you can be "Duped" by AI as it appears real`, `Yes It is always switched on!`, `Knowledge`, `-`, `through the womens shed`, `-`, `How-to guides;Interactive activities;Practical examples;Group training;Short video explanations;`, `-`],
+      [`LO0T2P5`, `-`, `Health benefits`, `Yes`, `-`, `Learn about AI. Have more confidence in using it`, `Learn a lot about AI it is everywhere in oul life`, `women shed`, `-`, `One-on-one training;Practical examples;`, `Can be very scary if used by wrong people`],
+      [`LO0T2P9`, ``, `No extra cost, improve choice, improve advice, extra Knowledge, Free time`, ``, `Yes, because the impact it may have on my quality of life`, ``, `Pause for thought it`, ``, `Room not ideal, should be open implification poor`, `How-to guides;Interactive activities;Group training;Short video explanations;`, `Need on going information`],
+      [`LO0T3P1`, `-`, ``, `Not sure`, `Not sure`, `Knowledge of AI`, `Some information on how AI works`, `Library`, ``, `How-to guides;Practical examples;`, ``],
+      [`LO0T3P2`, `-`, `Shortering rearches for information`, `Not sure`, `Yes because I don't Know what information is stored about me`, `Basic understanding of AI`, `Awareness of AI in every aspect of my life`, `Though the library`, `More hands on activities`, `How-to guides;Interactive activities;`, ``],
+      [`LO0T3P3`, `-`, `Health warning, understanding risks, shopping`, `Tes, how to recognise it's AI`, `Yes, because it is necessary to be informed, to be able to make right decisions`, `To warn and get deeper Knowledge`, ``, `Smart Network Dundals`, `It might be good to have a goverment representative at the workshop`, `How-to guides;Interactive activities;Practical examples;One-on-one training;`, `It is a very good tool, we need to learn how to use it! More emphasis on human development AI`],
+      [`LO0T3P4`, `?`, `Health, instagram, T.T, flights, news, YT, weather, world facilities`, `Yes`, `Yes because, where is the line that shouldn't be crosed`, `Knowledge of AI`, `Opens up a curiosity`, `Social Media`, `Some speakers difficult to understand`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;Short video explanations;`, `Negative Aspects- dangers`],
+      [`LO0T3P5`, `Don't Know`, `Benefits Medically, Assists in home life (alexa, wrist watch), hearing, heart monitor`, `Not sure`, `No`, `Knowledge and benefits of AI`, `Explain how AI is everywhere and how we access without knowing`, `From womans shed (group in dundalk) Co Louth (not sure if its that) Ireland`, ``, `How-to guides;Interactive activities;Group training;`, ``],
+      [`LO0T3P6`, `-`, ``, `Not sure`, `Not sure`, `A better understansing of how AI works`, ``, `Through the women's shed`, `No I think they covered a lot`, `How-to guides;Practical examples;Short video explanations;`, `Really enjoyed the experience. Its important for people to be aware of new technology`],
+      [`LO0T4P1`, `-`, `The workshop too overloaded for seniors should be more simple`, `Not sure`, `Not sure, I don't know who or what the workshop is for`, `More info`, `The complexity of data longed for some common sense`, `In the library`, `Make it simple - intelligible`, `Practical examples;Short video explanations;`, `-`],
+      [`LO0T4P2`, `I hope it can help me with commuticantion, improve my ability to communicate with my family. Enable me to travel more`, `medicine, eyesight help - AI glasses- haven't used them`, `No`, `Yes, because control, widespred, it's used internationally it's falling into bad hands`, `-`, `deeper knowledge about AI`, `-`, `Making it simple`, `Group training;`, `reservation about control and use of it`],
+      [`LO0T4P3`, `Unsure`, `Google Maps, smart phone, Apple Watch, google home`, `Yes because I think they will know evertything about you`, `Yes because I don't want the world to know my private life`, `Maybe to be able to use AI without fear`, `That it can be used for good also and also for misinformation`, `By friends on WhatsAPP`, `No`, `One-on-one training;`, `-`],
+      [`LO0T4P4`, `Using AI at the moment for post editing`, `Suppose an insight into AI`, `Not sure`, `Not sure`, `Ways of using AI`, `Knowledge of AI`, `On the radio-Emma`, `No enjoyed my introduction to AI`, `How-to guides;Other, please specify beow;`, `No, thank you for today`],
+      [`LO0T4P5`, `N/A`, `Age-friendly living using voice control, Learning imformation`, `No`, `No`, `Friends, listen`, `New realisations, realised AI is already in life, realised AI was in tools I had already use`, `Through a family member`, `Do as your doing/mention participants shall bring their glasses`, `Interactive activities;Practical examples;One-on-one training;Short video explanations;`, `I enjoyed it very much! Maybe a lot of information`],
+      [`LO0T4P6`, `Information-Health Care`, `medical, navigation, education`, `Yes confidentiality`, `Yes, because uses of personal information`, `A safe way to navigate AI`, `More information as to how to know to keep save when using AI`, `Radio`, `-`, `How-to guides;Practical examples;One-on-one training;`, `-`],
+      [`LO0T5P1`, `-`, ``, `Yes`, `Not sure`, `Learn more about AI`, ``, `Womans shed dundalh`, ``, `How-to guides;Interactive activities;Practical examples;Group training;Short video explanations;`, ``],
+      [`LO0T5P2`, `-`, `Warning about health`, `Yes i dont really understand the consequences`, `Yes because don't know where data is being used`, `more knowledge and subjects`, ``, `It's good + will make me thinks before making decisions`, ``, `How-to guides;`, `Still have concerns, too many to-be believe in what is on internet`],
+      [`LO0T5P3`, `Healthcare, home use convenience, fraud security`, `Be aware of all, you read misinformation, Benefits of AI-Smart watch for health monitorying`, `Not sure`, `Yes, because of misinformation on not-distinguish difference`, `Better understanding of IA a overview- so I'm more aware of different terminology used`, `Lots of information from other groups, use AI responsibility`, `Womens Shed-Dundalk`, `No`, `Short video explanations;Practical examples;`, ``],
+      [`LO0T5P4`, `-`, ``, `-`, ``, `-`, ``, `-`, ``, ``, ``],
+      [`LO0T5P5`, `-`, ``, `Yes`, `Not sure`, `A bit more understanding`, ``, `My friend`, ``, ``, ``],
+      [`LO0T5P6`, `A smart home`, ``, `Not sure`, `No`, `More info on AI`, `To double check everything, Don't belive everything`, ``, ``, `Interactive activities;`, ``],
+      [`LO0T6P1`, `Endles + extraordinary if we can keep pace with developments`, `Verification of information, safety, exciting possibilities`, `Yes, the unknowns + application?`, `yes unknown, unknown ?`, `A better understanding of man-business AI aplication + uses`, `Interesting from business perpective`, `Social Media / email?`, `Smaller group, less talking (hard to hear), same presenters hard to understand`, `How-to guides;Interactive activities;Practical examples;Short video explanations;Group training;One-on-one training;`, `Thank you !`],
+      [`LO0T6P2`, `-`, `In the idea of medicin it can assit in diagnosis of aliment in consultation with doctors`, `Yes because all control is exercised by corporate interests.`, `Yes, because corporate contro is totally dominated by it`, `More information`, `More information`, `Via the Library in Dundalk`, `Group discussion should have more time`, `Practical examples;One-on-one training;`, `I worry!`],
+      [`LO0T6P3`, `I can book tickets for trains, buses, theatre. I can check prices online and compare`, `it can be helpful provided I take time to examine my owm feeling and my current level of information. I must consult my own inner teacher - intuition. It can save me time and moeny. i can research online from the comfort of my own home. I can book tickets online and save paper by having them on my phone`, `Not sure`, `Yes because it needs one to accept personal responsibility`, `Knowledge`, `An overview which was vey helpful`, `Flyer in library`, `I liked the format. I found the feedback a bit challenging to understant`, `Interactive activities;Practical examples;One-on-one training;Group training;`, `It has plus and cons. We need to be careful how we interact with it`],
+      [`LO0T6P4`, ``, `-`, `Not sure`, `no`, `Knowledge`, `Better understanding of Ai, and the advances that are being made in this field`, `Louth Lender Dara`, `-`, `How-to guides;`, `-`],
+      [`LO0T6P5`, `Medical maybe, artistic pursuits, photography advances`, `Things like Google Maps, the useful aspects of AI in everyday life, such as Robot tools in the home and medical scans etc`, `I know I little about it, not sure`, `Yes, because the data being store, lack of privacy of same & how this is being controlled by goverment`, `A better understanding on what AI can do`, `A very good discussion on many aspects of AI`, `The talk given by someone from the Library at the womens shed`, `The summung up at the end was a bit longwinded & difficult to follow`, `Group training;Short video explanations;`, `There are benefits obviusly but also danger of misuse`],
+      [`LO0T7P1`, `-`, `Benefits of health and living`, `Yes, because uncertainties/unknown`, `Yes, identity theft`, `Insight/Information`, `More understanding of AI`, `COPD/Library`, `Facilitators to speak slower and clearly`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Group training;Short video explanations;`, ``],
+      [`LO0T7P2`, `Maken info more available immediately so i need to do less research`, `Improve time consumption when searching for information and advice`, `Not sure`, `Yes, because of risk of my information sharing`, `More ability to use AI comfortably`, ``, `On louth library FB pagel`, `Rovinf microphone, more time`, `How-to guides;Short video explanations;`, `It is wonderful but scary`],
+      [`LO0T7P3`, `Speed of delivery of service if well-designed algorhythm can cut out unnecessary routines/tasks if it is user friendly`, `Makes booking appointments easier`, `Yes, because it may overtake human skills/ i.e literature, music, arte. It may help people achieve qualifications they have not worked for/understood because they are submitting work that is not theirs, but has been lifted from e.g. CHATGPT, to gain academic qualifications.`, `Yes, because it can be used as a force for bad as well as good. Needs careful thought`, `A better understanding of the benefits + pitfalls of AI in everyday life.`, `-`, `My sister told me`, `Better microphones, for us hard of hearing folks`, `How-to guides;`, ``],
+      [`LO0T7P4`, `-`, ``, `Not sure`, ``, `Intro to AI`, ``, `Women\`s Shed Dundalk`, ``, ``, ``],
+      [`LO0T7P5`, `-`, `Accessing information that I would need`, `Yes, uncertaunties about it`, `Yes, I am worried about loss of skills, giving resposibility for what I am still capable of doing to a 'machine'`, `An understanding of what AI is all about`, `A better understanding of AI`, `From a friend`, `I found it very informative, It was difficult (impossible) to hear some of the speakers`, `How-to guides;Practical examples;`, `Overall concern about the effect of AI on education (students/pupils), they do not need to learn how to think-`],
+      [`LO0T8P1`, `-`, ``, `Not sure`, `Not sure`, `Knowledge of AI`, ``, `Social media and through a friend`, ``, `One-on-one training;`, ``],
+      [`LO0T8P2`, `-`, ``, `Not sure`, `No`, `Understanding`, ``, `My friend`, ``, `Practical examples;One-on-one training;Short video explanations;`, `No`],
+      [`LO0T8P3`, `-`, ``, `Yes, privacy and intrusion`, `Yes`, `A little knowledge`, ``, `Library employee`, `Better amplication`, `How-to guides;`, ``],
+      [`LO0T8P4`, `giving information + the how to of many things`, `Add to our knowledge and now we can be aware of where our lives interact AI`, `yes because storage + usage of personal information`, `Yes because of big brotherism (I thinks its that word`, `Knowledge + confidence`, `Knowledge, where AI is in our lives, it's potentially development`, `library site`, ``, `How-to guides;Interactive activities;`, `It is good to know what is out there`],
+      [`LO0T8P5`, `Good`, ``, `Yes`, `No`, `Don't know`, ``, `A friend`, `No`, `Practical examples;`, `No`],
+      [`LO0T9P1`, `Don't Know at this stage`, `Health Benefits, Booking tickets easier`, `Not sure`, `Yes, because needs regulation +  more training for people`, `New Knowledge`, `An insight into AI and it used by companies: The benefits especially health wise`, `Women's sheds`, `More hands on training`, `How-to guides;Practical examples;Group training;`, `More regulation is needed`],
+      [`LO0T9P2`, `Going to be very relevant`, ``, `Yes because still developing`, ``, `More Knowledge`, ``, `Facebook`, ``, ``, ``],
+      [`LO0T9P3`, ``, `Home regultation, home protection, weather forecasts`, ``, `Yes because of lack of balance in power between administrators & user. Lack of clarity in effective use of infor collected i.e. unfair terms and conditions arising particularly from`, ``, `A wider understanding of AI & problems in its use`, ``, `Provision of intro talk so it can be gone through quicker & questions/comments sought for considering scenarios. Also copy of each scenario attached so participants can note comments from report back by groups.`, `How-to guides;Interactive activities;Group training;`, `Happy to discuss further as former 3rd level lecturer in low, ethics in multimedia, scientific research & both human & animal healthcare.`],
+      [`LO0T9P4`, ``, `-`, ``, `Yes because very hard to know if it is fake`, ``, `-`, ``, `More examples`, `How-to guides;Interactive activities;Practical examples;One-on-one training;Short video explanations;Group training;`, `Brillant if used the right way`],
+      [`LO0T9P5`, `Has research and business potencial. Ease of data transfer. Worls is smaller ect.`, `Easier potential healthcare, travel & shopping options. dining also`, `Yes because meta, data capture, use of AI in recruitment, ethics of use for future, ect`, `Yes because the amount of personal data that can be stored online through META/FB/digital marketing ect plus for potential security agencies`, `More knowledge about practical benefits of AI to myself, family, peer group`, `Valuable insights. Diversity of opinions. Ethics very important. Don't rely 100% on technology`, `CLLR. John Reilly`, `worked out and ran very well`, `Short video explanations;`, `ASIMOV Principle. Certain staff with poor costomer relations anyway behave like types of Robots in certain organizations. They could be replaced by them in time if they don't learn better costumer service`],
+      [`LO0T9P6`, `Solving problems`, `-`, `Yes, privacy`, `Yes because my data may misused`, `More Knowledge`, `Knowledge`, `Email`, `-`, `Practical examples;`, `-`],
+      [`SL0T1P1`, ``, `Improved health care, immediate access to information, better services.`, ``, `Yes, because I am concerned about the power AI gives to tech corporations and the loss of jobs that AI will cause.`, ``, ``, ``, ``, `Interactive activities;Short video explanations;`, `Our government needs to develop a policy to assess and mitigate the negative effects of AI on society in the near future.`],
+      [`SL0T1P2`, ``, ``, ``, ``, ``, ``, ``, ``, `How-to guides;Interactive activities;Practical examples;`, ``],
+      [`SL0T1P3`, `Easier to do research to obtain information`, `AI technology generally makes life more comfortable`, `Yes, no ethical controls`, `Yes, it does not deal with ethics or morality`, `Better understanding of AI`, `More information of problems of AI`, `Mens Shed`, ``, `How-to guides;Interactive activities;One-on-one training;`, ``],
+      [`SL0T1P4`, `Awareness of its encroachment & benefits/risks`, `Earlier diagnosis of health issues`, `Yes, because my data is used/abused without my premission`, `Yes, because current regulation is very weak in Ireland`, `Learn from others & I'm hoping to get hints & tips on the pros & cons of what happens to my personal data & that of my family`, `Better awareness of AI in our daily lives.`, `Slane Mens' Shed`, `The workshop was very well organised & the information shared was very beneficial`, `Group training;`, `It must be regulated & controlled & the "right to be forgotten" should be enshrined in leglislation`],
+      [`SL0T1P5`, ``, ``, `More knowledge & awarenesss`, `No`, ``, ``, `Slane Mens' Shed`, ``, `How-to guides;Interactive activities;Practical examples;`, ``],
+      [`SL0T2P1`, ``, ``, ``, `Not sure`, ``, ``, ``, ``, `How-to guides;Practical examples;One-on-one training;`, ``],
+      [`SL0T2P2`, ``, `Convienence, Health Programable hearing aid`, ``, `Lack of knowledge of where data is stored / used`, ``, `Better knowledge of AI in society`, ``, ``, `How-to guides;Practical examples;Group training;`, ``],
+      [`SL0T2P3`, ``, ``, ``, ``, ``, ``, ``, `Apple tart and fresh cream would be nice 😊`, `How-to guides;Interactive activities;Other, please specify beow;Short video explanations;Group training;One-on-one training;Practical examples;`, `How to keep us safe and all our grandchildren and animals , dogs and cats etc`],
+      [`SL0T2P4`, ``, ``, ``, ``, ``, ``, ``, `More time`, `How-to guides;`, `Need more understanding`],
+      [`SL0T2P6`, ``, `Medical diagnosis`, ``, `Need to have the option to share / not share on apps . Need checking for fakes`, ``, `AI. is being used exclusively`, ``, `Smaller groups`, `How-to guides;Practical examples;Group training;Short video explanations;`, ``],
+      [`SL0T5P1`, `Mild`, `Advanced in Health care and giving more time to live your life`, `Yes, because not knowing enough about it`, `Yes, because like to be sure`, `Knowing`, `More understanding of AI and more ease of using it`, `Slane Mens Shed`, ``, `Interactive activities;`, `-`],
+      [`SL0T5P2`, ``, ``, `Not sure`, `Not sure`, `Basic skills`, ``, `Website`, ``, `Interactive activities;`, ``],
+      [`SL0T5P3`, ``, `Instant access to more information`, `Yes, because they are misused in some cases, e.g Grok`, `Yes, because it is being misused, eg Grok and Others`, ``, `More information`, `I contacted Paula on behalf of Slane Shed`, `No, it went really well. Great stuff and facilitators`, `How-to guides;Practical examples;Group training;`, ``],
+      [`SL0T6P1`, `Good AI can streamline a lot of daily projects and we have been using it without realising for a good few years.`, `Leaves life handier in general: But ignore most of the stuff that keeps flashing up on your screens.`, `Yes, there is a lot more fake items/news now.`, `Yes, It can be hard to identify the fake stuff sometimes.`, `To get a more insightful overview of AI and also what is coming down the line.`, `More awareness of AI. Also about the lack of oversight on the different platforms. To use common sense with everything you see on the Internet.`, `Through our Mens' Shed, as I am a member`, `It was run very well.`, `Interactive activities;`, `It is used in everyday life, so we have to embrace it whether we like it or not.`],
+      [`SL0T6P2`, ``, ``, `No`, `No`, `To find out more`, `More information about AI`, `From Slane Mens' Shed`, ``, `How-to guides;Practical examples;Short video explanations;`, `No`],
+      [`SL0T6P3`, ``, `Shopping, information gathering`, `It can be misused`, `One has to be careful with it.`, `Knowledge`, ``, `Through Mens' Shed (Slane & District)`, ``, ``, ``],
+      [`SL0T6P4`, ``, ``, ``, ``, ``, `A lot about AI`, ``, ``, `One-on-one training;`, `Good to see Grok is to be pulled from public view`],
+      [`SL0T7P1`, `Information`, `Positive aspects`, `GDPR?`, `No`, `Insight`, `Some insights`, `From whatsapp group`, `No`, `Interactive activities;Practical examples;Group training;Short video explanations;`, `It's here to stay`],
+      [`SL0T7P3`, ``, `To be careful`, ``, `Yes`, ``, `A lot`, ``, `No`, `Group training;Short video explanations;`, `No`],
+      [`SL0T7P7`, ``, ``, `Not sure`, `Yes, because very informative`, `An understanding of AI`, ``, `Men's Shed Slane`, ``, `Practical examples;`, ``],
+      [`SL0T8P1`, ``, `Alerting one on the importance of due diligence`, ``, `Need for fresh formats . Ownership of risks`, ``, ``, ``, ``, ``, ``],
+      [`SL0T8P2`, ``, ``, ``, ``, ``, ``, ``, ``, `Group training;`, ``],
+      [`SL0T8P3`, ``, ``, ``, `no`, ``, ``, ``, `no`, `Short video explanations;Group training;Interactive activities;`, `no`],
+      [`SL0T8P5`, ``, `information at your finger tips`, ``, `You need to be sure who you are sharing your information with`, ``, `How often I use AI`, ``, ``, `How-to guides;Group training;`, ``],
+      [`TH0T4P6`, `Advances in medicine perhaps`, ``, `It's new, powerful and relatively untested.`, ``, `An understanding of AI`, ``, `A friend phoned me.`, ``, ``, ``],
+      [`TH0T5P1`, `At the moment only my alexa! :)`, ``, `no`, ``, `a better understanding of AI.`, ``, `Through a friend.`, ``, ``, ``],
+      [`TH0T5P2`, `Not sure`, ``, `Wonder about misinformation`, ``, `A basic understanding of AI. How it would fit into my life.`, ``, `Local club`, ``, ``, ``],
+      [`TH0T5P3`, `Don't know`, ``, `Not sure`, ``, `Informed about AI.`, ``, `Church leaflet.`, ``, ``, ``],
+      [`TH0T5P4`, `Getting Information`, ``, `Being easy manipulated. Using much energy`, ``, `Experience and Knowledge and confidence about AI.`, ``, `Church Leaflet`, ``, ``, ``],
+      [`TH0T5P5`, `-----`, ``, `not sure`, ``, `Know more information on how to use AI.`, ``, `From my husband.`, ``, ``, ``],
+      [`TH0T5P6`, `------`, ``, `not sure`, ``, `------`, ``, `F/B - Facebook`, ``, ``, ``],
+      [`TH0T6P3`, `New technologies. Cures to c`, ``, `Yes because, lose control of life.`, ``, `Learn more about AI. Use AI`, ``, `Book club. Limerick.`, ``, ``, ``],
+      [`TH0T9P1`, `Not sure`, ``, `Not sure`, ``, `To learn how it will impact on my life if any.`, ``, `Mass leaflet and neighbour`, ``, ``, ``],
+      [`TH0T9P2`, `For information on safe usage.`, ``, `Unsure of how info is used`, ``, `Safe usage`, ``, `My friend. Parish Leaflet`, ``, ``, ``]
+    ];
+
+    const HEADINGS = [
+      { key: `pre_benefits`, col: 1, wing: `left`, tone: `pre`, human: `Pre-Workshop Perceived Benefits` },
+      { key: `pre_concerns`, col: 3, wing: `left`, tone: `concern`, human: `Pre-Workshop Concerns & Risks` },
+      { key: `pre_workshop_hopes`, col: 5, wing: `left`, tone: `pre`, human: `Pre-Workshop Hopes & Goals` },
+      { key: `pre_heard_about_event`, col: 7, wing: `left`, tone: `pre`, human: `Outreach & Event Discovery` },
+      { key: `post_benefits`, col: 2, wing: `right`, tone: `post`, human: `Post-Workshop Perceived Benefits` },
+      { key: `post_concerns`, col: 4, wing: `right`, tone: `concern`, human: `Post-Workshop Concerns & Risks` },
+      { key: `post_workshop_gains`, col: 6, wing: `right`, tone: `post`, human: `Post-Workshop Gains & Takeaways` },
+      { key: `post_workshop_improvements`, col: 8, wing: `right`, tone: `post`, human: `Suggested Workshop Improvements` },
+      { key: `post_further_training`, col: 9, wing: `right`, tone: `training`, human: `Preferred Further Training Formats` },
+      { key: `post_other_ai_comments`, col: 10, wing: `right`, tone: `post`, human: `Additional AI Reflections & Comments` }
+    ];
+
+    const COHORTS = [
+      { prefix: `ALL`, label: `All` },
+      { prefix: `GA`, label: `GA · Galway` },
+      { prefix: `KE`, label: `KE · Kerry` },
+      { prefix: `LI`, label: `LI · Limerick` },
+      { prefix: `LO`, label: `LO · Louth` },
+      { prefix: `SL`, label: `SL · Slane` },
+      { prefix: `TH`, label: `TH` }
+    ];
+
+    // State
+    let activeCohort = `ALL`;
+    let globalSearch = ``;
+    let viewMode = `mindmap`;
+    let zoomLevel = 0.92;
+    const expandedHeadings = new Set([`pre_benefits`, `post_concerns`]);
+    let selectedNodeKey = ``;
+
+    // Popover state
+    let popoverState = {
+      open: false,
+      headingKey: ``,
+      themeLabel: ``,
+      cohortFilter: `ALL`,
+      search: ``,
+      participantId: ``
+    };
+
+    function isValidResponse(raw) {
+      if (raw === null || raw === undefined) return false;
+      const t = raw.trim();
+      if (!t) return false;
+      if (/^[-.\s?]+$/.test(t)) return false;
+      if (/^(n\/a|na)$/i.test(t)) return false;
+      return true;
+    }
+
+    function getCohortPrefix(id) {
+      return id.slice(0, 2);
+    }
+
+    function getCohortName(prefix) {
+      const map = { GA: `Galway`, KE: `Kerry`, LI: `Limerick`, LO: `Louth`, SL: `Slane`, TH: `TH Cohort` };
+      return map[prefix] || prefix;
+    }
+
+    function classifyResponse(headingKey, text) {
+      const t = text.toLowerCase();
+
+      if (headingKey === `pre_benefits`) {
+        if (/^(not sure|don't know|dont know|unsure|no idea|none at this time|i have no experience|i am unable|do not know|unconvinced|mild|good)$/i.test(text.trim()) ||
+            t.includes(`unconvinced`) || t.includes(`unable to form`) || t.includes(`don't know`) || t.includes(`do not know anything`)) {
+          return `Uncertain / Sceptical / None`;
+        }
+        if (/(medical|health|mental health|illness|diagnosis|cures|dementia|home longer)/.test(t)) {
+          return `Health, Medical & Home Care`;
+        }
+        if (/(writing|document|abstract|phd|chatgpt|chat gpt|alexa|borrowbox|photo|email|lesson|social media|editing|gadget|computer\/phone|sat nav|youtube|google maps)/.test(t)) {
+          return `Writing, Work & Digital Tools`;
+        }
+        if (/(keep up|changing technology|connecting|family|older people|autonomy)/.test(t)) {
+          return `Ageing, Autonomy & Connection`;
+        }
+        return `Information, Research & Everyday Tasks`;
+      }
+
+      if (headingKey === `post_benefits`) {
+        if (/(overrated|didn't learnt|not always beneficial|too overloaded|still not sure|not sure|to be careful|alerting|due diligence)/.test(t)) {
+          return `Caveats, Scepticism & Caution`;
+        }
+        if (/(health|medical|medicine|illness|diagnosis|x-ray|smart ?watch|apple watch|heart|hearing|eyesight|glasses|elderly|living independently|old age|memory|scan)/.test(t)) {
+          return `Health, Diagnosis & Assisted Living`;
+        }
+        if (/(map|gps|wayfinding|travel|flight|shopping|banking|revolut|ticket|appointment|chore|alexa|google home|cookery|dining|weather|voice control|home protection)/.test(t)) {
+          return `Daily Convenience, Navigation & Home`;
+        }
+        return `Information Access & Verification`;
+      }
+
+      if (headingKey === `pre_concerns`) {
+        if (/^(no|no\.|not sure|not sure\.|dont know enough about it|don't know)$/i.test(text.trim())) {
+          return `No Concerns / Unsure`;
+        }
+        if (/(privacy|gdpr|confidential|personal|anonymised|listens|stored|spy|compromise|data|intrusion|read our minds|everything about you)/.test(t)) {
+          return `Privacy, Data Storage & Surveillance`;
+        }
+        if (/(fake|misinformation|disinformation|truth|true|real|scam|identity|fraud|duped|unreliable|wrong|verify)/.test(t)) {
+          return `Misinformation, Fakes & Scams`;
+        }
+        if (/(job|unemployment|employ|creativity|human|skill|brain|social interaction|babify|replace)/.test(t)) {
+          return `Jobs, Creativity & Human Contact`;
+        }
+        if (/(unknown|don't know|dont know|understand|limit|pitfalls|not enough knowledge)/.test(t)) {
+          return `Fear of Unknown / Limited Knowledge`;
+        }
+        return `Control, Ethics, Regulation & Energy`;
+      }
+
+      if (headingKey === `post_concerns`) {
+        if (/^(no|no\.|not sure|at the moment no|yes\/not sure \(both ticked\))$/i.test(text.trim()) ||
+            t === `yes, because very informative` || t === `yes because i think its safe`) {
+          return `No Concerns / Unsure`;
+        }
+        if (/(privacy|private|personal|data|stored|shared|sharing|anonymised|loyalty|clubcard|track|big brother|meta|gdpr|harvest|disseminated|switched on|pass-on)/.test(t)) {
+          return `Data Privacy, Sharing & Tracking`;
+        }
+        if (/(fake|false|misinformation|disinformation|real|true|truth|verify|veracity|accurate|deepfake)/.test(t)) {
+          return `Misinformation, Fakes & Verification`;
+        }
+        if (/(regulat|control|corporate|billionaire|power|policy|policies|eu |legislation|government|oversight|transparent|grok|misuse|evil|accountability|terms)/.test(t)) {
+          return `Control, Regulation & Corporate Power`;
+        }
+        if (/(human|contact|job|employ|brain|skill|logic|interaction|dependent|dependence|cope|quality of life)/.test(t)) {
+          return `Loss of Human Contact, Jobs & Skills`;
+        }
+        if (/(security|fraud|scam|hack|identity|advantage|manipulation)/.test(t)) {
+          return `Security, Fraud & Exploitation`;
+        }
+        return `General Uncertainty & Unexplained Yes`;
+      }
+
+      if (headingKey === `pre_workshop_hopes`) {
+        if (/(how to|chat ?gpt|pictures|use ai|block ai|safely|safe way|skills|regularly|comfortably|online shopping|banking|cook|podcast|navigate|application)/.test(t)) {
+          return `Practical Skills & Safe Usage`;
+        }
+        if (/(older|ageing|ageism|dementia|elderly|senior|family|community|meet people|share|views|friends|kids)/.test(t)) {
+          return `Ageing, Care & Community Perspectives`;
+        }
+        if (/(risk|danger|disadvantage|pitfall|data|privacy|ethics|pro.*con|advantage.*disadvantage|limitation|avoid)/.test(t)) {
+          return `Risks, Ethics & Critical Understanding`;
+        }
+        return `General Understanding & Awareness of AI`;
+      }
+
+      if (headingKey === `post_workshop_gains`) {
+        if (/(already|everywhere|without realis|without knowing|unknow|every day|everyday|google|alexa|loyalty|club card|smartwatch|hearing aid|embedded|how often)/.test(t)) {
+          return `Everyday AI Awareness ("Already Using It")`;
+        }
+        if (/(careful|stop|think|check|verify|disinformation|misinformation|fake|dangers|reservation|privacy|eu|problem|oversight|unease|vigilance|common sense|alert|insidious|control)/.test(t)) {
+          return `Vigilance, Risks & Critical Thinking`;
+        }
+        if (/(people|opinion|discussion|group|confidence|optimism|curiosity|enjoyed|fear|positive|wonderful|comfort|interest)/.test(t)) {
+          return `Confidence, Dialogue & Curiosity`;
+        }
+        return `Clearer Understanding of AI`;
+      }
+
+      if (headingKey === `pre_heard_about_event`) {
+        if (/(shed|club|active retire|ara |probus|parliament|older peoples|senior citizen|exercise|gym|sequel|copd|icbi|ppn)/.test(t)) {
+          return `Community Groups, Sheds & Clubs`;
+        }
+        if (/(library|libraries|age friendly|age-friendly|age action|council|co\.co|over 50|over 55|senior times|mtu|rdi|partnership|gccn|westside|mobility)/.test(t)) {
+          return `Libraries, Councils & Age Networks`;
+        }
+        if (/(friend|daughter|son|wife|husband|sister|colleague|family|neighbour|word of mouth|trish|paula|cllr)/.test(t)) {
+          return `Word of Mouth, Family & Colleagues`;
+        }
+        if (/(facebook|f\/b|fb|whatsapp|email|e-mail|online|internet|social media|website|eventbrite|advert)/.test(t)) {
+          return `Digital, Social Media & Email`;
+        }
+        return `Print, Radio & Local Notices`;
+      }
+
+      if (headingKey === `post_workshop_improvements`) {
+        if (/^(no|no\.|none|not really|all good|well structured|it was very informative|it was run very well|worked out and ran very well|no,? very well presented|no,? i enjoyed|no enjoyed|no i think they covered a lot|no,? thank you)/i.test(text.trim()) ||
+            /(well organised|high standard|satisfied|well presented|excellent|positive atmosphere)/.test(t)) {
+          return `Satisfied / No Changes Needed`;
+        }
+        if (/(hear|hearing|noise|mic|microphone|amplif|speak|fast|subtitle|script|back|see|longwinded|unclear|challenge)/.test(t)) {
+          return `Audio, Microphones & Room Acoustics`;
+        }
+        if (/(time|longer|hour|full day|smaller|group|frequency|quarterly|regular|discussion|quicker|speed up)/.test(t)) {
+          return `Pacing, Time & Smaller Groups`;
+        }
+        if (/(hands-on|hands on|demo|example|practical|simple|simpler|intelligible|chat ?gpt|phish|advanced|download|scenario|copy|protect|app|product|financial|risk)/.test(t)) {
+          return `Practical Demos, Depth & Handouts`;
+        }
+        return `Access, Signage & Broader Outreach`;
+      }
+
+      if (headingKey === `post_other_ai_comments`) {
+        if (/^(no|no\.|none|none\.|not yet)$/i.test(text.trim())) {
+          return `No Further Comments`;
+        }
+        if (/(regulat|policy|government|law|legislation|forgotten|transpar|reined|control|billionaire|monitored|consumer|product|unethical|ethics)/.test(t)) {
+          return `Regulation, Ethics & Governance`;
+        }
+        if (/(embrace|careful|cautious|wary|common sense|pros and cons|plus and cons|advantages and disadvantages|right way|tool|verify|authentic|safe|questionable)/.test(t)) {
+          return `Cautious Adoption & Verification`;
+        }
+        if (/(scary|frighten|paranoid|worry|negative|danger|education|student|invaded|grok|lose|taking away)/.test(t)) {
+          return `Apprehension, Worry & Societal Impact`;
+        }
+        if (/(class|education|libraries|ipad|ongoing|more understanding|need to learn)/.test(t)) {
+          return `Ongoing Education & Classes`;
+        }
+        return `Positive Reception & Reflections`;
+      }
+
+      return `General`;
+    }
+
+    function getFilteredRows() {
+      const q = globalSearch.trim().toLowerCase();
+      return RAW_ROWS.filter(row => {
+        if (activeCohort !== `ALL` && getCohortPrefix(row[0]) !== activeCohort) {
+          return false;
+        }
+        if (q) {
+          const hit = row.some(cell => cell.toLowerCase().includes(q));
+          if (!hit) return false;
+        }
+        return true;
+      });
+    }
+
+    function buildCategorizedData() {
+      const rows = getFilteredRows();
+      const q = globalSearch.trim().toLowerCase();
+      const result = {};
+
+      for (const h of HEADINGS) {
+        const entries = [];
+        const themeMap = new Map();
+
+        for (const row of rows) {
+          const raw = row[h.col];
+          if (!isValidResponse(raw)) continue;
+
+          // When globalSearch is active, prioritize showing matching cells if search matched inside this row
+          if (q && !row[0].toLowerCase().includes(q) && !raw.toLowerCase().includes(q)) {
+            continue;
+          }
+
+          if (h.key === `post_further_training`) {
+            const parts = raw.split(`;`).map(s => s.trim()).filter(Boolean);
+            entries.push({ id: row[0], text: raw, themes: parts });
+            for (const part of parts) {
+              const label = part === `Other, please specify beow` ? `Other (specified below)` : part;
+              if (!themeMap.has(label)) themeMap.set(label, []);
+              themeMap.get(label).push({ id: row[0], text: raw, theme: label });
+            }
+          } else {
+            const theme = classifyResponse(h.key, raw);
+            entries.push({ id: row[0], text: raw, theme: theme });
+            if (!themeMap.has(theme)) themeMap.set(theme, []);
+            themeMap.get(theme).push({ id: row[0], text: raw, theme: theme });
+          }
+        }
+
+        // Sort themes descending by count
+        const themes = Array.from(themeMap.entries())
+          .map(([label, items]) => ({ label, items, count: items.length }))
+          .sort((a, b) => b.count - a.count);
+
+        result[h.key] = {
+          meta: h,
+          entries,
+          count: entries.length,
+          themes
+        };
+      }
+
+      return { rows, categories: result };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      if (!query || !query.trim()) return safe;
+      const escapedQuery = query.trim().replace(/[.*+?^${}()|[\]\\]/g, `\\$&`);
+      const re = new RegExp(`(${escapedQuery})`, `gi`);
+      return safe.replace(re, `<mark class="hl-match">$1</mark>`);
+    }
+
+    function renderCohortPills() {
+      const container = document.getElementById(`cohort-pills`);
+      if (!container) return;
+
+      const counts = { ALL: RAW_ROWS.length };
+      for (const r of RAW_ROWS) {
+        const p = getCohortPrefix(r[0]);
+        counts[p] = (counts[p] || 0) + 1;
+      }
+
+      container.innerHTML = COHORTS.map(c => {
+        const active = activeCohort === c.prefix ? ` is-active` : ``;
+        return `<button type="button" class="btn btn-pill${active}" onclick="setCohort('${c.prefix}')">${escapeHtml(c.label)} [${counts[c.prefix] || 0}]</button>`;
+      }).join(``);
+    }
+
+    function renderAll() {
+      const { rows, categories } = buildCategorizedData();
+
+      // Update KPIs
+      let totalResponses = 0;
+      for (const h of HEADINGS) {
+        totalResponses += categories[h.key].count;
+      }
+      const kpiP = document.getElementById(`kpi-participants`);
+      const kpiR = document.getElementById(`kpi-total-responses`);
+      const kpiSub = document.getElementById(`kpi-responses-sub`);
+      const rootMeta = document.getElementById(`mm-root-meta`);
+      const topTraining = document.getElementById(`kpi-top-training`);
+      const topTrainingSub = document.getElementById(`kpi-top-training-sub`);
+      const scopeMeta = document.getElementById(`header-scope-meta`);
+
+      if (kpiP) kpiP.textContent = String(rows.length);
+      if (kpiR) kpiR.textContent = String(totalResponses);
+      if (rootMeta) rootMeta.textContent = `[${rows.length}] Participants · [${totalResponses}] Responses`;
+      if (scopeMeta) scopeMeta.textContent = `${rows.length} Participants in View · 10 Qualitative Headings`;
+      if (kpiSub) {
+        kpiSub.textContent = globalSearch.trim()
+          ? `Matching "${globalSearch.trim()}" across 10 headings`
+          : `Non-blank entries across 10 headings`;
+      }
+
+      const trainingThemes = categories[`post_further_training`].themes;
+      if (topTraining && topTrainingSub) {
+        if (trainingThemes.length > 0) {
+          topTraining.textContent = trainingThemes[0].label;
+          topTrainingSub.textContent = `[${trainingThemes[0].count}] participant selections`;
+        } else {
+          topTraining.textContent = `—`;
+          topTrainingSub.textContent = `No matching selections`;
+        }
+      }
+
+      renderMindMap(categories);
+      renderDirectory(categories);
+      renderVolumeBars(categories);
+    }
+
+    function createHeadingBranchHtml(cat) {
+      const h = cat.meta;
+      const isExpanded = expandedHeadings.has(h.key);
+      const isSelected = selectedNodeKey === h.key ? ` is-selected` : ``;
+      const isDimmed = cat.count === 0 ? ` is-dimmed` : ``;
+      const multiLabel = h.key === `post_further_training` ? ` · multi-select` : ``;
+
+      const subNodesHtml = cat.themes.map(th => {
+        const subKey = `${h.key}::${th.label}`;
+        const subSelected = selectedNodeKey === subKey ? ` is-selected` : ``;
+        return `
+          <button type="button"
+            class="mm-sub-node tone-${h.tone}${subSelected}"
+            data-node-id="sub-${h.key}-${encodeURIComponent(th.label)}"
+            data-parent-key="${h.key}"
+            onclick="openNodePopover('${h.key}', ${JSON.stringify(th.label).replace(/"/g, '&quot;')})">
+            <span class="mm-sub-label">${escapeHtml(th.label)}</span>
+            <span class="mm-sub-count">[${th.count}]</span>
+          </button>`;
+      }).join(``);
+
+      return `
+        <div class="mm-branch-row" data-branch="${h.key}">
+          <div class="mm-heading-node tone-${h.tone}${isSelected}${isDimmed}" id="node-${h.key}">
+            <button type="button" class="mm-node-trigger" onclick="openNodePopover('${h.key}', '')">
+              <div class="mm-heading-top">
+                <span class="mm-heading-slug">${h.key} <span class="mm-count-bracket">[${cat.count}]</span></span>
+              </div>
+              <div class="mm-heading-human">${escapeHtml(h.human)}</div>
+            </button>
+            <div class="mm-node-footer">
+              <button type="button" class="mm-expand-btn" onclick="toggleBranch('${h.key}')" aria-expanded="${isExpanded}">
+                ${isExpanded ? `− Hide` : `+ ${cat.themes.length} themes`}
+              </button>
+              <span class="mm-preview-hint">${cat.count > 0 ? `Preview${multiLabel}` : `Empty`}</span>
+            </div>
+          </div>
+          <div class="mm-sub-list" id="subs-${h.key}" ${isExpanded && cat.themes.length > 0 ? `` : `hidden`}>
+            ${subNodesHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMindMap(categories) {
+      const leftWing = document.getElementById(`mm-wing-left`);
+      const rightWing = document.getElementById(`mm-wing-right`);
+      if (!leftWing || !rightWing) return;
+
+      const leftBranches = HEADINGS.filter(h => h.wing === `left`)
+        .map(h => createHeadingBranchHtml(categories[h.key]))
+        .join(``);
+      const rightBranches = HEADINGS.filter(h => h.wing === `right`)
+        .map(h => createHeadingBranchHtml(categories[h.key]))
+        .join(``);
+
+      leftWing.innerHTML = `<span class="mm-wing-label">Pre-Workshop Dimensions (4)</span>${leftBranches}`;
+      rightWing.innerHTML = `<span class="mm-wing-label">Post-Workshop Dimensions (6)</span>${rightBranches}`;
+
+      requestAnimationFrame(drawMindMapLinks);
+    }
+
+    function drawMindMapLinks() {
+      const stage = document.getElementById(`mindmap-stage`);
+      const svg = document.getElementById(`mindmap-svg`);
+      const rootEl = document.getElementById(`mm-root-node`);
+      if (!stage || !svg || !rootEl) return;
+
+      // Measure in unscaled stage coordinates using offsetLeft/offsetTop or getBoundingClientRect divided by zoom
+      const stageRect = stage.getBoundingClientRect();
+      const scale = stageRect.width / stage.offsetWidth || 1;
+
+      function getRelBox(el) {
+        const r = el.getBoundingClientRect();
+        return {
+          left: (r.left - stageRect.left) / scale,
+          right: (r.right - stageRect.left) / scale,
+          top: (r.top - stageRect.top) / scale,
+          bottom: (r.bottom - stageRect.top) / scale,
+          midY: ((r.top + r.bottom) / 2 - stageRect.top) / scale
+        };
+      }
+
+      const rootBox = getRelBox(rootEl);
+      svg.setAttribute(`viewBox`, `0 0 ${stage.offsetWidth} ${stage.offsetHeight}`);
+
+      const paths = [];
+      for (const h of HEADINGS) {
+        const nodeEl = document.getElementById(`node-${h.key}`);
+        if (!nodeEl) continue;
+        const nBox = getRelBox(nodeEl);
+        const cls = `mm-link mm-link-${h.tone}`;
+
+        let x1, y1, x2, y2, cx1, cx2;
+        if (h.wing === `left`) {
+          x1 = rootBox.left;
+          y1 = rootBox.midY;
+          x2 = nBox.right;
+          y2 = nBox.midY;
+          const dx = Math.abs(x1 - x2) * 0.5;
+          cx1 = x1 - dx;
+          cx2 = x2 + dx;
+        } else {
+          x1 = rootBox.right;
+          y1 = rootBox.midY;
+          x2 = nBox.left;
+          y2 = nBox.midY;
+          const dx = Math.abs(x2 - x1) * 0.5;
+          cx1 = x1 + dx;
+          cx2 = x2 - dx;
+        }
+        paths.push(`<path class="${cls}" d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${y1.toFixed(1)}, ${cx2.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`);
+
+        // Sub-category curves if expanded
+        const subContainer = document.getElementById(`subs-${h.key}`);
+        if (subContainer && !subContainer.hasAttribute(`hidden`)) {
+          const subButtons = subContainer.querySelectorAll(`.mm-sub-node`);
+          subButtons.forEach(btn => {
+            const sBox = getRelBox(btn);
+            let sx1, sy1, sx2, sy2, scx1, scx2;
+            if (h.wing === `left`) {
+              sx1 = nBox.left;
+              sy1 = nBox.midY;
+              sx2 = sBox.right;
+              sy2 = sBox.midY;
+              const sdx = Math.abs(sx1 - sx2) * 0.5;
+              scx1 = sx1 - sdx;
+              scx2 = sx2 + sdx;
+            } else {
+              sx1 = nBox.right;
+              sy1 = nBox.midY;
+              sx2 = sBox.left;
+              sy2 = sBox.midY;
+              const sdx = Math.abs(sx2 - sx1) * 0.5;
+              scx1 = sx1 + sdx;
+              scx2 = sx2 - sdx;
+            }
+            paths.push(`<path class="${cls} mm-link-sub" d="M ${sx1.toFixed(1)} ${sy1.toFixed(1)} C ${scx1.toFixed(1)} ${sy1.toFixed(1)}, ${scx2.toFixed(1)} ${sy2.toFixed(1)}, ${sx2.toFixed(1)} ${sy2.toFixed(1)}"/>`);
+          });
+        }
+      }
+
+      svg.innerHTML = paths.join(``);
+    }
+
+    function renderDirectory(categories) {
+      const grid = document.getElementById(`directory-grid`);
+      if (!grid) return;
+
+      grid.innerHTML = HEADINGS.map(h => {
+        const cat = categories[h.key];
+        const themesHtml = cat.themes.length > 0
+          ? cat.themes.map(th => `
+              <button type="button" class="mm-sub-node tone-${h.tone}" onclick="openNodePopover('${h.key}', ${JSON.stringify(th.label).replace(/"/g, '&quot;')})">
+                <span class="mm-sub-label">${escapeHtml(th.label)}</span>
+                <span class="mm-sub-count">[${th.count}]</span>
+              </button>
+            `).join(``)
+          : `<div class="empty-state" style="padding: var(--space-sm);">No matching responses in current filter.</div>`;
+
+        return `
+          <article class="dir-card tone-${h.tone}">
+            <div class="dir-card-head">
+              <div>
+                <h3 class="dir-card-title">${h.key} <span class="mm-count-bracket">[${cat.count}]</span></h3>
+                <p class="dir-card-sub">${escapeHtml(h.human)}</p>
+              </div>
+              <button type="button" class="btn btn-pill" onclick="openNodePopover('${h.key}', '')">Preview All</button>
+            </div>
+            <div class="dir-theme-list">${themesHtml}</div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderVolumeBars(categories) {
+      const container = document.getElementById(`volume-bars`);
+      if (!container) return;
+
+      const maxCount = Math.max(1, ...HEADINGS.map(h => categories[h.key].count));
+      container.innerHTML = HEADINGS.map(h => {
+        const c = categories[h.key].count;
+        const pct = Math.round((c / maxCount) * 100);
+        return `
+          <div class="bar-row">
+            <span class="bar-row-label" title="${h.key}">${h.key}</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill tone-${h.tone}" style="width: ${pct}%;"></div>
+            </div>
+            <span class="bar-row-val">[${c}]</span>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    // Control Handlers (all hoisted function declarations)
+    function setCohort(prefix) {
+      activeCohort = prefix;
+      renderCohortPills();
+      renderAll();
+    }
+
+    function handleGlobalSearch(val) {
+      globalSearch = val;
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (clearBtn) clearBtn.hidden = !val.trim();
+      renderAll();
+    }
+
+    function clearGlobalSearch() {
+      const input = document.getElementById(`global-search`);
+      if (input) input.value = ``;
+      handleGlobalSearch(``);
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const mapCard = document.getElementById(`mindmap-card`);
+      const dirGrid = document.getElementById(`directory-grid`);
+      const btnMap = document.getElementById(`btn-view-mindmap`);
+      const btnDir = document.getElementById(`btn-view-directory`);
+
+      if (mapCard) mapCard.hidden = mode !== `mindmap`;
+      if (dirGrid) dirGrid.hidden = mode !== `directory`;
+      if (btnMap) btnMap.classList.toggle(`is-active`, mode === `mindmap`);
+      if (btnDir) btnDir.classList.toggle(`is-active`, mode === `directory`);
+
+      if (mode === `mindmap`) {
+        requestAnimationFrame(drawMindMapLinks);
+      }
+    }
+
+    function toggleBranch(headingKey) {
+      if (expandedHeadings.has(headingKey)) {
+        expandedHeadings.delete(headingKey);
+      } else {
+        expandedHeadings.add(headingKey);
+      }
+      renderAll();
+    }
+
+    function expandAllBranches() {
+      HEADINGS.forEach(h => expandedHeadings.add(h.key));
+      renderAll();
+    }
+
+    function collapseAllBranches() {
+      expandedHeadings.clear();
+      renderAll();
+    }
+
+    function applyZoom() {
+      const layer = document.getElementById(`mindmap-zoom-layer`);
+      const readout = document.getElementById(`zoom-readout`);
+      if (layer) layer.style.transform = `scale(${zoomLevel})`;
+      if (readout) readout.textContent = `${Math.round(zoomLevel * 100)}%`;
+      requestAnimationFrame(drawMindMapLinks);
+    }
+
+    function adjustZoom(delta) {
+      zoomLevel = Math.min(1.35, Math.max(0.56, Number((zoomLevel + delta).toFixed(2))));
+      applyZoom();
+    }
+
+    function resetMindMapView() {
+      zoomLevel = 0.92;
+      applyZoom();
+      const vp = document.getElementById(`mindmap-viewport`);
+      if (vp) {
+        vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) / 2);
+        vp.scrollTop = 0;
+      }
+    }
+
+    // Popover Interaction
+    function openNodePopover(headingKey, themeLabel) {
+      selectedNodeKey = themeLabel ? `${headingKey}::${themeLabel}` : headingKey;
+      popoverState = {
+        open: true,
+        headingKey,
+        themeLabel,
+        cohortFilter: `ALL`,
+        search: ``,
+        participantId: ``
+      };
+      const searchEl = document.getElementById(`popover-search-input`);
+      if (searchEl) searchEl.value = ``;
+
+      const backdrop = document.getElementById(`popover-backdrop`);
+      if (backdrop) backdrop.hidden = false;
+
+      renderAll();
+      renderPopover();
+
+      const closeBtn = document.getElementById(`popover-close-btn`);
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closePopover() {
+      popoverState.open = false;
+      selectedNodeKey = ``;
+      const backdrop = document.getElementById(`popover-backdrop`);
+      if (backdrop) backdrop.hidden = true;
+      renderAll();
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target && event.target.id === `popover-backdrop`) {
+        closePopover();
+      }
+    }
+
+    function setPopoverCohort(prefix) {
+      popoverState.cohortFilter = prefix;
+      renderPopover();
+    }
+
+    function handlePopoverSearch(val) {
+      popoverState.search = val;
+      renderPopoverBodyOnly();
+    }
+
+    function inspectParticipant(pid) {
+      popoverState.participantId = pid;
+      renderPopover();
+    }
+
+    function backToNodeList() {
+      popoverState.participantId = ``;
+      renderPopover();
+    }
+
+    function getPopoverEntries() {
+      const { categories } = buildCategorizedData();
+      const cat = categories[popoverState.headingKey];
+      if (!cat) return { cat: null, items: [] };
+
+      let baseItems = [];
+      if (popoverState.themeLabel) {
+        const found = cat.themes.find(t => t.label === popoverState.themeLabel);
+        baseItems = found ? found.items : [];
+      } else {
+        baseItems = cat.entries;
+      }
+      return { cat, items: baseItems };
+    }
+
+    function renderPopover() {
+      const panel = document.getElementById(`popover-panel`);
+      const kicker = document.getElementById(`popover-kicker`);
+      const title = document.getElementById(`popover-title`);
+      const sub = document.getElementById(`popover-sub`);
+      const controls = document.getElementById(`popover-controls`);
+      const cohortBar = document.getElementById(`popover-cohort-bar`);
+      if (!panel || !kicker || !title || !sub || !controls || !cohortBar) return;
+
+      const hMeta = HEADINGS.find(h => h.key === popoverState.headingKey);
+      panel.className = `popover-panel${hMeta ? ` tone-${hMeta.tone}` : ``}`;
+
+      if (popoverState.participantId) {
+        const row = RAW_ROWS.find(r => r[0] === popoverState.participantId);
+        kicker.textContent = `Participant 360° Record · ${getCohortName(getCohortPrefix(popoverState.participantId))}`;
+        title.textContent = popoverState.participantId;
+        sub.textContent = `Complete pre- and post-workshop qualitative profile across all 10 headings`;
+        controls.hidden = true;
+
+        const body = document.getElementById(`popover-body`);
+        if (!body || !row) return;
+        body.innerHTML = `
+          <div style="margin-bottom: var(--space-xs);">
+            <button type="button" class="btn btn-pill" onclick="backToNodeList()">← Back to ${escapeHtml(popoverState.headingKey)}</button>
+          </div>
+          <div class="p360-grid">
+            ${HEADINGS.map(h => {
+              const val = row[h.col];
+              const valid = isValidResponse(val);
+              return `
+                <div class="p360-cell">
+                  <div class="p360-col">${h.key}</div>
+                  <p class="p360-val${valid ? `` : ` p360-empty`}">${valid ? escapeHtml(val) : `No response recorded`}</p>
+                </div>
+              `;
+            }).join(``)}
+          </div>
+        `;
+        return;
+      }
+
+      controls.hidden = false;
+      const { cat, items } = getPopoverEntries();
+      if (!cat || !hMeta) return;
+
+      kicker.textContent = `${hMeta.key} · ${hMeta.human}`;
+      if (popoverState.themeLabel) {
+        title.textContent = `${popoverState.themeLabel} [${items.length}]`;
+        sub.textContent = `Showing verbatim responses categorized under "${popoverState.themeLabel}" within ${hMeta.key}. Click any Participant ID to inspect their full record.`;
+      } else {
+        title.textContent = `${hMeta.key} [${items.length}]`;
+        sub.textContent = `Showing all valid verbatim participant responses for ${hMeta.human}. Click any Participant ID to inspect their full record.`;
+      }
+
+      // Build cohort distribution pills inside popover
+      const cCounts = { ALL: items.length };
+      for (const it of items) {
+        const p = getCohortPrefix(it.id);
+        cCounts[p] = (cCounts[p] || 0) + 1;
+      }
+      cohortBar.innerHTML = COHORTS
+        .filter(c => c.prefix === `ALL` || (cCounts[c.prefix] || 0) > 0)
+        .map(c => {
+          const active = popoverState.cohortFilter === c.prefix ? ` is-active` : ``;
+          return `<button type="button" class="btn btn-pill${active}" onclick="setPopoverCohort('${c.prefix}')">${c.prefix} [${cCounts[c.prefix] || 0}]</button>`;
+        }).join(``);
+
+      renderPopoverBodyOnly();
+    }
+
+    function renderPopoverBodyOnly() {
+      const body = document.getElementById(`popover-body`);
+      if (!body) return;
+      const { items } = getPopoverEntries();
+      const q = popoverState.search.trim().toLowerCase();
+
+      const filtered = items.filter(it => {
+        if (popoverState.cohortFilter !== `ALL` && getCohortPrefix(it.id) !== popoverState.cohortFilter) {
+          return false;
+        }
+        if (q && !it.id.toLowerCase().includes(q) && !it.text.toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        body.innerHTML = `<div class="empty-state">No verbatim responses match the current popover filter.</div>`;
+        return;
+      }
+
+      const highlightTerm = popoverState.search.trim() || globalSearch.trim();
+
+      body.innerHTML = filtered.map(it => {
+        const prefix = getCohortPrefix(it.id);
+        const themeLabel = it.theme || (it.themes ? it.themes.join(`, `) : ``);
+        return `
+          <article class="quote-card">
+            <div class="quote-meta">
+              <button type="button" class="id-badge-btn" onclick="inspectParticipant('${escapeHtml(it.id)}')" title="Inspect full 10-column record for ${escapeHtml(it.id)}">
+                ${highlightText(it.id, highlightTerm)}
+              </button>
+              <div class="quote-tags">
+                <span class="cohort-tag">${escapeHtml(getCohortName(prefix))}</span>
+                ${themeLabel ? `<span class="theme-tag">${escapeHtml(themeLabel)}</span>` : ``}
+              </div>
+            </div>
+            <p class="quote-text">“${highlightText(it.text, highlightTerm)}”</p>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    // Drag-to-pan on mind map canvas
+    (function initCanvasInteractions() {
+      const vp = document.getElementById(`mindmap-viewport`);
+      if (!vp) return;
+      let isDown = false;
+      let startX = 0;
+      let startY = 0;
+      let scrollLeft = 0;
+      let scrollTop = 0;
+
+      vp.addEventListener(`mousedown`, function(e) {
+        if (e.target.closest(`button, input, a`)) return;
+        isDown = true;
+        vp.classList.add(`is-panning`);
+        startX = e.pageX - vp.offsetLeft;
+        startY = e.pageY - vp.offsetTop;
+        scrollLeft = vp.scrollLeft;
+        scrollTop = vp.scrollTop;
+      });
+
+      window.addEventListener(`mouseup`, function() {
+        if (!isDown) return;
+        isDown = false;
+        vp.classList.remove(`is-panning`);
+      });
+
+      vp.addEventListener(`mousemove`, function(e) {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - vp.offsetLeft;
+        const y = e.pageY - vp.offsetTop;
+        vp.scrollLeft = scrollLeft - (x - startX);
+        vp.scrollTop = scrollTop - (y - startY);
+      });
+
+      document.addEventListener(`keydown`, function(e) {
+        if (e.key === `Escape` && popoverState.open) {
+          closePopover();
+        }
+      });
+
+      window.addEventListener(`resize`, function() {
+        if (viewMode === `mindmap`) {
+          requestAnimationFrame(drawMindMapLinks);
+        }
+      });
+
+      const zoomLayer = document.getElementById(`mindmap-zoom-layer`);
+      if (zoomLayer) {
+        zoomLayer.addEventListener(`transitionend`, function() {
+          if (viewMode === `mindmap`) {
+            drawMindMapLinks();
+          }
+        });
+      }
+    })();
+
+    // Initialize
+    renderCohortPills();
+    renderAll();
+    applyZoom();
+    requestAnimationFrame(function() {
+      const vp = document.getElementById(`mindmap-viewport`);
+      if (vp) {
+        vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) / 2);
+      }
+      drawMindMapLinks();
+    });
+  </script>
+</body>
+</html>
